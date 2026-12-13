@@ -33,7 +33,7 @@ window.BioTutorPage = (function () {
   let messages = [
     {
       role: 'model',
-      text: 'สวัสดีครับ! ยินดีต้อนรับสู่หน้า **🧑‍🏫 AI Tutor (ถาม-ตอบทุกเรื่อง)** ✨\n\nที่นี่ขับเคลื่อนด้วย **Google Gemini รุ่นฟรีล่าสุด** สามารถถามได้ **ทุกวิชา ทุกเรื่อง** ไม่ว่าจะเป็นชีววิทยา เคมี ฟิสิกส์ คณิตศาสตร์ ภาษาอังกฤษ การบ้าน หรือติวสอบ A-Level!\n\n👉 ใส่ Google API Key ในช่องด้านบน 1 ครั้ง (เก็บไว้อย่างปลอดภัยเฉพาะในเครื่องคุณ) แล้วเริ่มถามได้เลยครับ!'
+      text: 'สวัสดีครับ! ยินดีต้อนรับสู่หน้า **🧑‍🏫 AI Tutor (ถาม-ตอบทุกเรื่อง)** ✨\n\nขับเคลื่อนด้วย **Google Gemini รุ่นล่าสุด** นักเรียนทุกคนสามารถพิมพ์ถามได้ทันที **ทุกวิชา ทุกเรื่อง** (ชีววิทยา เคมี ฟิสิกส์ คณิตศาสตร์ ภาษาอังกฤษ การบ้าน หรือติวสอบ A-Level) โดยไม่ต้องกรอก API Key เองเลยครับ!'
     }
   ];
   let sending = false;
@@ -114,44 +114,73 @@ window.BioTutorPage = (function () {
     return text;
   }
 
+  async function callViaAppsScript(modelId, history, userMsg) {
+    const endpoint = window.BioSheetsSync && window.BioSheetsSync.getEndpoint
+      ? window.BioSheetsSync.getEndpoint()
+      : '';
+    if (!endpoint) throw new Error('ไม่พบลิงก์ Google Apps Script');
+    const studentName = (window.BioStore && window.BioStore.getState().studentName) || 'นักเรียน ม.ปลาย';
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        type: 'tutor',
+        studentName,
+        model: modelId,
+        message: userMsg,
+        history: history.slice(-8).map(m => ({ role: m.role === 'user' ? 'user' : 'model', text: m.text }))
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok || !data.reply) {
+      throw new Error((data && data.error) ? data.error : `HTTP ${res.status}`);
+    }
+    return { reply: data.reply, model: data.model || modelId, savedByServer: true };
+  }
+
   async function sendQuestion(containerEl, text, showToast) {
     const clean = (text || '').trim();
     if (!clean || sending) return;
 
     const apiKey = getApiKey();
-    if (!apiKey) {
-      if (showToast) showToast('🔑 กรุณาวาง Google API Key และกด "บันทึก Key" ด้านบนก่อนเริ่มใช้งานครับ');
-      const inp = containerEl.querySelector('#tutorApiKeyInput');
-      if (inp) inp.focus();
-      return;
-    }
-
     const historySnapshot = messages.slice();
     messages.push({ role: 'user', text: clean });
     sending = true;
     renderInto(containerEl, showToast);
 
     const primaryModel = getSelectedModel();
-    const tryOrder = [primaryModel, ...MODELS.map(m => m.id).filter(id => id !== primaryModel)];
-
     let reply = '';
     let usedModel = primaryModel;
+    let savedByServer = false;
     let lastError = null;
 
-    for (const mId of tryOrder) {
+    // 1) Try shared secure Google Apps Script Proxy first (so ALL students on any device can ask without a key!)
+    if (!apiKey) {
       try {
-        reply = await callGemini(apiKey, mId, historySnapshot, clean);
-        usedModel = mId;
-        break;
+        const serverRes = await callViaAppsScript(primaryModel, historySnapshot, clean);
+        reply = serverRes.reply;
+        usedModel = serverRes.model;
+        savedByServer = true;
       } catch (err) {
         lastError = err;
+      }
+    } else {
+      // 2) If user explicitly set a personal browser API Key, call Gemini directly
+      const tryOrder = [primaryModel, ...MODELS.map(m => m.id).filter(id => id !== primaryModel)];
+      for (const mId of tryOrder) {
+        try {
+          reply = await callGemini(apiKey, mId, historySnapshot, clean);
+          usedModel = mId;
+          break;
+        } catch (err) {
+          lastError = err;
+        }
       }
     }
 
     if (!reply) {
-      reply = `⚠️ **ไม่สามารถเชื่อมต่อ Google Gemini API ได้**\nรายละเอียด: \`${lastError ? lastError.message : 'ไม่ทราบสาเหตุ'}\`\n\n💡 **ข้อแนะนำ:**\n• ตรวจสอบว่า API Key ที่วางเป็น **Gemini API Key จาก Google AI Studio (https://aistudio.google.com/apikey)** (ปกติจะขึ้นต้นด้วย \`AIza...\`) และยังไม่หมดโควตา\n• หากใช้ Key จาก Google Cloud/Vertex หรือ Key อื่นที่ไม่ได้เปิด Generative Language API อาจต้องสร้างคีย์ฟรีใหม่ที่ Google AI Studio ครับ`;
+      reply = `⚠️ **ยังไม่สามารถเชื่อมต่อ AI Tutor ได้**\nรายละเอียด: \`${lastError ? lastError.message : 'ไม่ทราบสาเหตุ'}\`\n\n💡 **สำหรับผู้ดูแล/คุณครู (เพื่อให้ทุกคนใช้งานได้ทันทีไม่ต้องใส่ Key):**\n• นำโค้ดล่าสุดจาก \`google-apps-script/Code.gs\` ไปวางใน Apps Script แล้วใส่ \`GEMINI_API_KEY\` ที่บรรทัดที่ 13 จากนั้นกด **Deploy → Manage deployments → New version** ครับ`;
     } else {
-      // Save Q&A into persistent chat logs + Google Sheet
       const studentName = (window.BioStore && window.BioStore.getState().studentName) || 'นักเรียน ม.ปลาย';
       const entry = {
         id: 'tutor_' + Date.now(),
@@ -167,12 +196,15 @@ window.BioTutorPage = (function () {
         arr.push(entry);
         localStorage.setItem('biodigest_chat_logs_v1', JSON.stringify(arr));
       } catch (e) {}
-      if (window.BioSheetsSync && window.BioSheetsSync.syncChatLog) {
+      if (!savedByServer && window.BioSheetsSync && window.BioSheetsSync.syncChatLog) {
         window.BioSheetsSync.syncChatLog(entry);
       }
       if (window.BioLogger) {
         window.BioLogger.log('AI_TUTOR_ASK', clean.slice(0, 100), `model=${usedModel}`, true);
       }
+      try {
+        window.dispatchEvent(new CustomEvent('biodigest:chat-logged', { detail: entry }));
+      } catch (e) {}
     }
 
     messages.push({ role: 'model', text: reply, model: usedModel });
@@ -186,34 +218,32 @@ window.BioTutorPage = (function () {
     const hasKey = savedKey.length > 10;
 
     containerEl.innerHTML = `
-      <!-- API Key & Model Config Card -->
-      <div class="card" style="margin-bottom:18px; border-color:${hasKey ? 'var(--success)' : 'var(--accent)'};">
-        <div class="card-header" style="margin-bottom:10px;">
-          <div>
-            <span class="badge ${hasKey ? 'badge-green' : 'badge-orange'}">
-              ${hasKey ? '✅ เชื่อมต่อ Google Gemini API Key แล้ว (เก็บปลอดภัยเฉพาะในเครื่องนี้)' : '🔑 ตั้งค่า Google API Key เพื่อเริ่มใช้งาน AI Tutor'}
-            </span>
-            <h3 class="card-title" style="margin-top:6px;">⚙️ ตั้งค่า Google Gemini (โมเดลฟรีล่าสุด)</h3>
+      <!-- Optional Advanced Settings (Collapsed by default since Shared Server Mode works for everyone!) -->
+      <details class="card" style="margin-bottom:16px; padding:14px 18px;">
+        <summary style="cursor:pointer; font-weight:600; color:var(--primary); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <span>⚙️ ตั้งค่าโมเดล / API Key ส่วนตัว (นักเรียนทั่วไปไม่ต้องตั้งค่า ใช้งานได้ทันที!)</span>
+          <span class="badge ${hasKey ? 'badge-indigo' : 'badge-green'}">
+            ${hasKey ? '🔑 ใช้ Key ส่วนตัวในเครื่องนี้' : '🌐 โหมดใช้งานร่วมกัน (ผ่าน Google Apps Script)'}
+          </span>
+        </summary>
+        <div style="margin-top:12px;">
+          <div style="display:grid; grid-template-columns:1fr 240px auto; gap:10px; align-items:center;" class="tutor-config-grid">
+            <input type="password" id="tutorApiKeyInput" class="text-input"
+              value="${escapeHtml(savedKey)}"
+              placeholder="(ไม่บังคับ) วาง API Key ส่วนตัวหากต้องการใช้แยกต่างหาก" />
+            <select id="tutorModelSelect" class="ws-select">
+              ${MODELS.map(m => `<option value="${m.id}" ${curModel === m.id ? 'selected' : ''}>${m.label}</option>`).join('')}
+            </select>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-primary btn-sm" id="tutorSaveKeyBtn">💾 บันทึก</button>
+              ${hasKey ? `<button class="btn btn-secondary btn-sm" id="tutorClearKeyBtn" title="กลับไปใช้โหมดร่วมกัน">🗑️</button>` : ''}
+            </div>
           </div>
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="btn btn-outline btn-sm">🔑 รับ/เช็กคีย์ฟรีที่ AI Studio</a>
+          <p style="font-size:0.8rem; color:var(--text-light); margin-top:8px;">
+            🔒 ระบบใช้ Google Apps Script เป็นตัวกลางเชื่อม Gemini API อย่างปลอดภัย เพื่อให้นักเรียนทุกคนบนทุกเครื่องถามได้ทันทีโดยไม่ต้องกรอก Key และไม่เปิดเผย Key บน GitHub
+          </p>
         </div>
-
-        <div style="display:grid; grid-template-columns:1fr 240px auto; gap:10px; align-items:center;" class="tutor-config-grid">
-          <input type="password" id="tutorApiKeyInput" class="text-input"
-            value="${escapeHtml(savedKey)}"
-            placeholder="วาง Google API Key ของคุณที่นี่ (เก็บเฉพาะในเบราว์เซอร์ ไม่เผยแพร่บน GitHub)" />
-          <select id="tutorModelSelect" class="ws-select">
-            ${MODELS.map(m => `<option value="${m.id}" ${curModel === m.id ? 'selected' : ''}>${m.label}</option>`).join('')}
-          </select>
-          <div style="display:flex; gap:6px;">
-            <button class="btn btn-primary btn-sm" id="tutorSaveKeyBtn">💾 บันทึก Key</button>
-            ${hasKey ? `<button class="btn btn-secondary btn-sm" id="tutorClearKeyBtn" title="ลบ Key ออกจากเครื่องนี้">🗑️</button>` : ''}
-          </div>
-        </div>
-        <p style="font-size:0.8rem; color:var(--text-light); margin-top:8px;">
-          🔒 <strong>ความปลอดภัย:</strong> API Key จะถูกเก็บไว้ใน <code>localStorage</code> บนเครื่องของคุณเท่านั้น เพื่อไม่ให้คีย์ถูกเผยแพร่บน GitHub สาธารณะและป้องกัน Google ระงับคีย์อัตโนมัติ
-        </p>
-      </div>
+      </details>
 
       <!-- Full-Page Tutor Chat Workspace -->
       <div class="card" style="display:flex; flex-direction:column; gap:14px;">
