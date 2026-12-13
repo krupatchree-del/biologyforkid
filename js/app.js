@@ -1882,7 +1882,7 @@
         ${buildProgressLineChartSVG(s.attempts, 230)}
       </div>
 
-      <div class="card">
+      <div class="card" style="margin-bottom:20px;">
         <div class="card-header">
           <h3 class="card-title">🗂️ ประวัติการทำแบบฝึก ใบงาน และข้อสอบทุกครั้ง (${reversed.length} รายการ)</h3>
         </div>
@@ -1935,6 +1935,51 @@
           </div>
         `}
       </div>
+
+      ${(() => {
+        const chatLogs = (window.BioChatbot && window.BioChatbot.getLogs) ? [...window.BioChatbot.getLogs()].reverse() : [];
+        return `
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">🤖 ประวัติการถาม-ตอบกับแชทบอท (${chatLogs.length} รายการ)</h3>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-secondary btn-sm" id="exportChatCsvBtn" ${chatLogs.length === 0 ? 'disabled' : ''}>⬇️ ส่งออกประวัติแชท (CSV)</button>
+                <button class="btn btn-outline btn-sm" id="syncChatLogsBtn" ${chatLogs.length === 0 ? 'disabled' : ''}>☁️ ซิงก์แชทขึ้น Google Sheet</button>
+              </div>
+            </div>
+            ${chatLogs.length === 0 ? `
+              <div style="text-align:center; padding:24px; color:var(--text-light);">
+                ยังไม่มีประวัติการถาม-ตอบกับแชทบอท ลองคลิกปุ่ม <strong>🤖 ถามพี่ติวเตอร์ชีวะ</strong> มุมขวาล่าง แล้วทุกคำถามและคำตอบจะถูกบันทึกไว้ที่นี่และส่งเข้า Google Sheet อัตโนมัติ!
+              </div>
+            ` : `
+              <div class="bio-table-wrap">
+                <table class="bio-table">
+                  <thead>
+                    <tr>
+                      <th>วัน-เวลา</th>
+                      <th>นักเรียน</th>
+                      <th>คำถามของนักเรียน</th>
+                      <th>คำตอบของแชทบอท</th>
+                      <th>โหมด</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${chatLogs.map(c => `
+                      <tr>
+                        <td style="white-space:nowrap;">${formatDateTime(c.timestamp)}</td>
+                        <td style="white-space:nowrap;">${escapeHtml(c.studentName)}</td>
+                        <td><strong>${escapeHtml(c.question)}</strong></td>
+                        <td style="max-width:420px; white-space:pre-line; font-size:0.86rem;">${escapeHtml(c.answer)}</td>
+                        <td><span class="badge ${c.mode === 'ai' ? 'badge-indigo' : 'badge-teal'}">${c.mode === 'ai' ? 'AI Tutor' : 'คลังความรู้'}</span></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        `;
+      })()}
     `;
 
     if (window.BioSheetsSync) {
@@ -1977,6 +2022,25 @@
         render();
       }
     };
+
+    const expChatBtn = document.getElementById('exportChatCsvBtn');
+    if (expChatBtn && window.BioChatbot && window.BioChatbot.exportCsv) {
+      expChatBtn.onclick = () => {
+        window.BioChatbot.exportCsv();
+        showToast('⬇️ ดาวน์โหลดไฟล์ประวัติแชท (CSV) แล้ว');
+      };
+    }
+
+    const syncChatBtn = document.getElementById('syncChatLogsBtn');
+    if (syncChatBtn && window.BioChatbot && window.BioSheetsSync) {
+      syncChatBtn.onclick = async () => {
+        const logs = window.BioChatbot.getLogs();
+        for (const entry of logs) {
+          await window.BioSheetsSync.syncChatLog(entry);
+        }
+        showToast(`☁️ ซิงก์ประวัติแชทบอท ${logs.length} รายการขึ้น Google Sheet แล้ว!`);
+      };
+    }
   }
 
   /* ==================== MAIN RENDER & SHELL BINDINGS ==================== */

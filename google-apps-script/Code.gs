@@ -29,6 +29,15 @@ function doPost(e) {
         'เรียนจบแล้ว',
         Number(data.xpEarned || 35)
       ]);
+    } else if (data.type === 'chat') {
+      const sheet = ss.getSheetByName('ประวัติแชทบอท') || ss.insertSheet('ประวัติแชทบอท');
+      sheet.appendRow([
+        data.timestamp || nowTh,
+        data.studentName || 'นักเรียน ม.ปลาย',
+        data.question || '',
+        data.answer || '',
+        data.mode || 'คลังความรู้'
+      ]);
     } else if (data.type === 'attempt' || data.type === 'ping') {
       const sheet = ss.getSheetByName('บันทึกคะแนน') || ss.insertSheet('บันทึกคะแนน');
       sheet.appendRow([

@@ -5,6 +5,8 @@
    ========================================================= */
 
 window.BioChatbot = (function () {
+  const CHAT_LOG_KEY = 'biodigest_chat_logs_v1';
+
   const QUICK_PROMPTS = [
     'น้ำดีเป็นเอนไซม์ไหม?',
     'สรุปเอนไซม์ทั้งหมด',
@@ -17,6 +19,59 @@ window.BioChatbot = (function () {
   let isOpen = false;
   let isSending = false;
   let pendingQuiz = null; // For local fallback quiz mode
+
+  function loadChatLogs() {
+    try {
+      const raw = localStorage.getItem(CHAT_LOG_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveChatLogEntry(question, answer, mode) {
+    const studentName = (window.BioStore && window.BioStore.getState().studentName) || 'นักเรียน ม.ปลาย';
+    const entry = {
+      id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      timestamp: new Date().toISOString(),
+      studentName,
+      question,
+      answer,
+      mode: mode || 'kb'
+    };
+    const logs = loadChatLogs();
+    logs.push(entry);
+    try {
+      localStorage.setItem(CHAT_LOG_KEY, JSON.stringify(logs));
+    } catch (e) {}
+
+    // Automatically sync Q&A log to Google Sheets
+    if (window.BioSheetsSync && window.BioSheetsSync.syncChatLog) {
+      window.BioSheetsSync.syncChatLog(entry);
+    }
+    return entry;
+  }
+
+  function exportChatCsv() {
+    const logs = loadChatLogs();
+    const esc = (v) => `"${String(v || '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
+    const rows = [
+      ['วัน-เวลา', 'ชื่อนักเรียน', 'คำถามของนักเรียน', 'คำตอบของแชทบอท', 'โหมดการตอบ'].map(esc).join(',')
+    ];
+    logs.forEach(l => {
+      const dt = new Date(l.timestamp).toLocaleString('th-TH');
+      rows.push([dt, l.studentName, l.question, l.answer, l.mode === 'ai' ? 'AI Tutor' : 'คลังความรู้ในตัว'].map(esc).join(','));
+    });
+    const bom = '\uFEFF';
+    const blob = new Blob([bom + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `biodigest-chatbot-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
   let messages = [
     {
       role: 'bot',
@@ -182,7 +237,9 @@ window.BioChatbot = (function () {
       replyText = answerLocally(clean);
     }
 
-    messages.push({ role: 'bot', text: replyText, mode: usedAI ? 'ai' : 'kb' });
+    const mode = usedAI ? 'ai' : 'kb';
+    messages.push({ role: 'bot', text: replyText, mode });
+    saveChatLogEntry(clean, replyText, mode);
     isSending = false;
     renderWidget();
   }
@@ -297,5 +354,10 @@ window.BioChatbot = (function () {
     renderWidget();
   }
 
-  return { init, sendMessage };
+  return {
+    init,
+    sendMessage,
+    getLogs: loadChatLogs,
+    exportCsv: exportChatCsv
+  };
 })();

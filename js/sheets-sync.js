@@ -28,6 +28,15 @@ function doPost(e) {
         'เรียนจบแล้ว',
         Number(data.xpEarned || 35)
       ]);
+    } else if (data.type === 'chat') {
+      const sheet = ss.getSheetByName('ประวัติแชทบอท') || ss.insertSheet('ประวัติแชทบอท');
+      sheet.appendRow([
+        data.timestamp || nowTh,
+        data.studentName || 'นักเรียน ม.ปลาย',
+        data.question || '',
+        data.answer || '',
+        data.mode || 'คลังความรู้'
+      ]);
     } else {
       const sheet = ss.getSheetByName('บันทึกคะแนน') || ss.insertSheet('บันทึกคะแนน');
       sheet.appendRow([
@@ -128,6 +137,17 @@ function doPost(e) {
       lessonId,
       lessonTitle: lessonTitle || lessonId,
       xpEarned: 35
+    });
+  }
+
+  function syncChatLog(chatEntry) {
+    return sendPayload({
+      type: 'chat',
+      timestamp: formatNowTh(chatEntry.timestamp),
+      studentName: chatEntry.studentName || 'นักเรียน ม.ปลาย',
+      question: chatEntry.question || '',
+      answer: chatEntry.answer || '',
+      mode: chatEntry.mode === 'ai' ? 'AI Tutor' : 'คลังความรู้ในตัว'
     });
   }
 
@@ -251,6 +271,7 @@ function doPost(e) {
     setEndpoint,
     syncAttempt,
     syncLesson,
+    syncChatLog,
     getAutoConnectShareUrl,
     renderPanelHtml,
     bindPanelEvents
