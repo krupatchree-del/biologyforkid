@@ -170,7 +170,7 @@
       btn.classList.toggle('active', btn.dataset.view === ui.view);
     });
 
-    const meta = VIEW_META[ui.view] || VIEW_META.dashboard;
+    const meta = (window.BioSettings && window.BioSettings.getViewMeta(ui.view)) || VIEW_META[ui.view] || VIEW_META.dashboard;
     pageTitleEl.textContent = meta.title;
     pageSubtitleEl.textContent = meta.subtitle;
   }
@@ -1950,6 +1950,7 @@
   });
 
   // Initial render
+  if (window.BioSettings) window.BioSettings.init(() => updateChrome());
   render();
   if (window.BioChatbot) window.BioChatbot.init();
 })();
