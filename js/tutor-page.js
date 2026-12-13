@@ -9,9 +9,9 @@ window.BioTutorPage = (function () {
   const KEY_STORAGE = 'biodigest_gemini_api_key_v1';
   const MODEL_STORAGE = 'biodigest_gemini_model_v1';
   const MODELS = [
-    { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (แนะนำ — ฟรีล่าสุด)' },
-    { id: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite (เร็วมาก — ฟรี)' },
-    { id: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash (สำรอง — ฟรี)' }
+    { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash (แนะนำ — รุ่นล่าสุด)' },
+    { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen (รุ่นใหม่ล่าสุด)' },
+    { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite (เร็วมาก)' }
   ];
 
   const SUBJECT_CHIPS = [
@@ -51,7 +51,13 @@ window.BioTutorPage = (function () {
   }
 
   function getSelectedModel() {
-    try { return localStorage.getItem(MODEL_STORAGE) || MODELS[0].id; } catch (e) { return MODELS[0].id; }
+    try {
+      const saved = localStorage.getItem(MODEL_STORAGE);
+      if (saved && MODELS.some(m => m.id === saved)) return saved;
+      return MODELS[0].id;
+    } catch (e) {
+      return MODELS[0].id;
+    }
   }
 
   function setSelectedModel(m) {

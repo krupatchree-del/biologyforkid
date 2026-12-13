@@ -16,7 +16,7 @@ const SYSTEM_INSTRUCTION = `คุณคือ "พี่ติวเตอร�
 - ถ้านักเรียนขอให้ตั้งคำถามทาย ให้ตั้งคำถามปรนัย 4 ตัวเลือก 1 ข้อก่อน แล้วรอนักเรียนตอบจึงค่อยเฉลย
 - ถ้านักเรียนถามนอกเรื่องระบบย่อยอาหาร ให้ตอบสั้น ๆ อย่างสุภาพแล้วชวนกลับมาทบทวนเรื่องระบบย่อยอาหาร`;
 
-const CANDIDATE_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+const CANDIDATE_MODELS = ['gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
 
 export default async (req) => {
   if (req.method === 'OPTIONS') {
