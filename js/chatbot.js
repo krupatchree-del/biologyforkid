@@ -50,6 +50,9 @@ window.BioChatbot = (function () {
     if (window.BioSheetsSync && window.BioSheetsSync.syncChatLog) {
       window.BioSheetsSync.syncChatLog(entry);
     }
+    try {
+      window.dispatchEvent(new CustomEvent('biodigest:chat-logged', { detail: entry }));
+    } catch (e) {}
     return entry;
   }
 

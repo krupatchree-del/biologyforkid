@@ -2135,6 +2135,13 @@
     }
   });
 
+  // Live-refresh Analytics page immediately whenever a chatbot Q&A is logged
+  window.addEventListener('biodigest:chat-logged', () => {
+    if (ui.view === 'analytics') {
+      render();
+    }
+  });
+
   // Initial render
   if (window.BioSettings) window.BioSettings.init(() => updateChrome());
   render();
