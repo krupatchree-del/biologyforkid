@@ -1939,7 +1939,7 @@
       ${(() => {
         const chatLogs = (window.BioChatbot && window.BioChatbot.getLogs) ? [...window.BioChatbot.getLogs()].reverse() : [];
         return `
-          <div class="card">
+          <div class="card" style="margin-bottom:20px;">
             <div class="card-header">
               <h3 class="card-title">🤖 ประวัติการถาม-ตอบกับแชทบอท (${chatLogs.length} รายการ)</h3>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1971,6 +1971,57 @@
                         <td><strong>${escapeHtml(c.question)}</strong></td>
                         <td style="max-width:420px; white-space:pre-line; font-size:0.86rem;">${escapeHtml(c.answer)}</td>
                         <td><span class="badge ${c.mode === 'ai' ? 'badge-indigo' : 'badge-teal'}">${c.mode === 'ai' ? 'AI Tutor' : 'คลังความรู้'}</span></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        `;
+      })()}
+
+      ${(() => {
+        const actLogs = (window.BioLogger && window.BioLogger.getLogs) ? [...window.BioLogger.getLogs()].reverse() : [];
+        const shown = actLogs.slice(0, 50);
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">📜 Logfile กิจกรรมทั้งหมดในเว็บไซต์ (${actLogs.length} เหตุการณ์)</h3>
+                <p style="font-size:0.84rem; color:var(--text-light); margin-top:2px;">บันทึกทุกคลิก ทุกเมนู และทุกรายการที่เลือกอัตโนมัติ (แสดง 50 รายการล่าสุด • ส่งออกได้ทั้งหมด)</p>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" id="logExportLogBtn" ${actLogs.length === 0 ? 'disabled' : ''}>⬇️ ดาวน์โหลด .log</button>
+                <button class="btn btn-secondary btn-sm" id="logExportCsvBtn" ${actLogs.length === 0 ? 'disabled' : ''}>⬇️ ส่งออก .csv</button>
+                <button class="btn btn-secondary btn-sm" id="logExportJsonBtn" ${actLogs.length === 0 ? 'disabled' : ''}>⬇️ .json</button>
+                <button class="btn btn-outline btn-sm" id="logClearBtn" style="color:var(--danger); border-color:var(--danger);" ${actLogs.length === 0 ? 'disabled' : ''}>🗑️ ล้าง Log</button>
+              </div>
+            </div>
+            ${shown.length === 0 ? `
+              <div style="text-align:center; padding:20px; color:var(--text-light);">ยังไม่มีบันทึก Logfile</div>
+            ` : `
+              <div class="bio-table-wrap" style="max-height:360px; overflow-y:auto;">
+                <table class="bio-table">
+                  <thead>
+                    <tr>
+                      <th>วัน-เวลา</th>
+                      <th>นักเรียน</th>
+                      <th>หน้าเมนู</th>
+                      <th>เหตุการณ์</th>
+                      <th>รายการที่เลือก</th>
+                      <th>รายละเอียด</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${shown.map(l => `
+                      <tr>
+                        <td style="white-space:nowrap; font-size:0.82rem;">${formatDateTime(l.timestamp)}</td>
+                        <td style="white-space:nowrap; font-size:0.82rem;">${escapeHtml(l.studentName)}</td>
+                        <td><span class="badge badge-teal" style="font-size:0.74rem;">${escapeHtml(l.view)}</span></td>
+                        <td><span class="badge badge-indigo" style="font-size:0.74rem;">${escapeHtml(l.eventType)}</span></td>
+                        <td style="font-size:0.84rem;"><strong>${escapeHtml(l.target)}</strong></td>
+                        <td style="font-size:0.8rem; color:var(--text-light);">${escapeHtml(l.detail)}</td>
                       </tr>
                     `).join('')}
                   </tbody>
@@ -2039,6 +2090,23 @@
           await window.BioSheetsSync.syncChatLog(entry);
         }
         showToast(`☁️ ซิงก์ประวัติแชทบอท ${logs.length} รายการขึ้น Google Sheet แล้ว!`);
+      };
+    }
+
+    const logBtn = document.getElementById('logExportLogBtn');
+    if (logBtn && window.BioLogger) logBtn.onclick = () => { window.BioLogger.exportLogFile(); showToast('⬇️ ดาวน์โหลดไฟล์ .log เรียบร้อย'); };
+    const logCsvBtn = document.getElementById('logExportCsvBtn');
+    if (logCsvBtn && window.BioLogger) logCsvBtn.onclick = () => { window.BioLogger.exportCsvFile(); showToast('⬇️ ดาวน์โหลดไฟล์ .csv เรียบร้อย'); };
+    const logJsonBtn = document.getElementById('logExportJsonBtn');
+    if (logJsonBtn && window.BioLogger) logJsonBtn.onclick = () => { window.BioLogger.exportJsonFile(); showToast('⬇️ ดาวน์โหลดไฟล์ .json เรียบร้อย'); };
+    const logClearBtn = document.getElementById('logClearBtn');
+    if (logClearBtn && window.BioLogger) {
+      logClearBtn.onclick = () => {
+        if (confirm('ต้องการล้าง Logfile กิจกรรมทั้งหมดในเครื่องหรือไม่?')) {
+          window.BioLogger.clearLogs();
+          showToast('🗑️ ล้าง Logfile เรียบร้อย');
+          render();
+        }
       };
     }
   }
@@ -2146,4 +2214,5 @@
   if (window.BioSettings) window.BioSettings.init(() => updateChrome());
   render();
   if (window.BioChatbot) window.BioChatbot.init();
+  if (window.BioLogger) window.BioLogger.init();
 })();

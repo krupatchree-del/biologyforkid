@@ -37,6 +37,16 @@ function doPost(e) {
         data.answer || '',
         data.mode || 'คลังความรู้'
       ]);
+    } else if (data.type === 'log') {
+      const sheet = ss.getSheetByName('Logfile กิจกรรม') || ss.insertSheet('Logfile กิจกรรม');
+      sheet.appendRow([
+        data.timestamp || nowTh,
+        data.studentName || 'นักเรียน ม.ปลาย',
+        data.view || '',
+        data.eventType || 'CLICK',
+        data.target || '',
+        data.detail || ''
+      ]);
     } else {
       const sheet = ss.getSheetByName('บันทึกคะแนน') || ss.insertSheet('บันทึกคะแนน');
       sheet.appendRow([
@@ -148,6 +158,18 @@ function doPost(e) {
       question: chatEntry.question || '',
       answer: chatEntry.answer || '',
       mode: chatEntry.mode === 'ai' ? 'AI Tutor' : 'คลังความรู้ในตัว'
+    });
+  }
+
+  function syncActivityLog(logEntry) {
+    return sendPayload({
+      type: 'log',
+      timestamp: formatNowTh(logEntry.timestamp),
+      studentName: logEntry.studentName || 'นักเรียน ม.ปลาย',
+      view: logEntry.view || '',
+      eventType: logEntry.eventType || 'CLICK',
+      target: logEntry.target || '',
+      detail: logEntry.detail || ''
     });
   }
 
@@ -272,6 +294,7 @@ function doPost(e) {
     syncAttempt,
     syncLesson,
     syncChatLog,
+    syncActivityLog,
     getAutoConnectShareUrl,
     renderPanelHtml,
     bindPanelEvents

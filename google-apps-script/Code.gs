@@ -38,6 +38,16 @@ function doPost(e) {
         data.answer || '',
         data.mode || 'คลังความรู้'
       ]);
+    } else if (data.type === 'log') {
+      const sheet = ss.getSheetByName('Logfile กิจกรรม') || ss.insertSheet('Logfile กิจกรรม');
+      sheet.appendRow([
+        data.timestamp || nowTh,
+        data.studentName || 'นักเรียน ม.ปลาย',
+        data.view || '',
+        data.eventType || 'CLICK',
+        data.target || '',
+        data.detail || ''
+      ]);
     } else if (data.type === 'attempt' || data.type === 'ping') {
       const sheet = ss.getSheetByName('บันทึกคะแนน') || ss.insertSheet('บันทึกคะแนน');
       sheet.appendRow([
