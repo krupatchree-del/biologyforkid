@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioDigest ม.ปลาย | แดชบอร์ดเรียนรู้ชีววิทยา เรื่องระบบย่อยอาหารของมนุษย์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">🧬</div>
+        <div class="brand-text">
+          <h1>BioDigest <span class="badge-level">ม.ปลาย</span></h1>
+          <p>ระบบย่อยอาหารของมนุษย์</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="เมนูหลัก">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">ภาพรวมแดชบอร์ด</span>
+        </button>
+        <button class="nav-item" data-view="guide">
+          <span class="nav-icon">📘</span>
+          <span class="nav-label">คู่มือเตรียมสอบ &amp; แผนอ่าน</span>
+          <span class="nav-pill">7 วัน</span>
+        </button>
+        <button class="nav-item" data-view="lessons">
+          <span class="nav-icon">📖</span>
+          <span class="nav-label">บทเรียน &amp; แผนภาพ</span>
+          <span id="navLessonBadge" class="nav-pill">0/6</span>
+        </button>
+        <button class="nav-item" data-view="simulator">
+          <span class="nav-icon">🎬</span>
+          <span class="nav-label">จำลองการย่อย 7 ด่าน</span>
+          <span class="nav-pill">LIVE</span>
+        </button>
+        <button class="nav-item" data-view="exercises">
+          <span class="nav-icon">🧩</span>
+          <span class="nav-label">แบบฝึกหัด 5 รูปแบบ</span>
+        </button>
+        <button class="nav-item" data-view="worksheets">
+          <span class="nav-icon">📝</span>
+          <span class="nav-label">ใบงานออนไลน์</span>
+          <span id="navWorksheetBadge" class="nav-pill">0/4</span>
+        </button>
+        <button class="nav-item" data-view="exams">
+          <span class="nav-icon">🎯</span>
+          <span class="nav-label">คลังข้อสอบ 4 ระดับ</span>
+        </button>
+        <button class="nav-item" data-view="analytics">
+          <span class="nav-icon">📈</span>
+          <span class="nav-label">พัฒนาการและสถิติ</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="student-card" id="studentProfileCard" title="คลิกเพื่อแก้ไขชื่อนักเรียน">
+          <div class="student-avatar" id="studentAvatar">🎓</div>
+          <div class="student-info">
+            <div class="student-name-row">
+              <strong id="sidebarStudentName">นักเรียน ม.ปลาย</strong>
+              <span class="edit-hint">✎</span>
+            </div>
+            <div class="student-rank" id="sidebarStudentRank">ระดับ 1 • นักสำรวจชีววิทยา</div>
+            <div class="xp-bar-mini">
+              <div id="sidebarXpFill" class="xp-bar-fill" style="width: 0%"></div>
+            </div>
+            <div class="xp-text-mini" id="sidebarXpText">0 XP</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="icon-btn mobile-only" aria-label="เปิดเมนู">☰</button>
+          <div>
+            <h2 id="pageTitle" class="page-title">ภาพรวมแดชบอร์ดการเรียนรู้</h2>
+            <p id="pageSubtitle" class="page-subtitle">ติดตามพัฒนาการ ความเชี่ยวชาญ และแผนการฝึกฝนเรื่องระบบย่อยอาหาร</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button id="pronToggleBtn" class="stat-chip" style="cursor:pointer;" title="เปิด/ปิดคำอ่านภาษาไทยสำหรับศัพท์ภาษาอังกฤษ">
+            <span>🔤</span>
+            <strong id="pronToggleLabel">คำอ่านไทย: เปิด</strong>
+          </button>
+          <div class="stat-chip" title="คะแนนประสบการณ์สะสม">
+            <span>⭐</span>
+            <strong id="topbarXp">0</strong> XP
+          </div>
+          <div class="stat-chip chip-accent" title="ความเชี่ยวชาญรวม">
+            <span>🏆</span>
+            <strong id="topbarMastery">0%</strong>
+          </div>
+        </div>
+      </header>
+
+      <main id="mainContent" class="main-content">
+        <!-- Dynamic views rendered by js/app.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Student Name Modal -->
+  <div id="profileModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>ตั้งค่าข้อมูลผู้เรียน</h3>
+        <button class="icon-btn" id="closeProfileModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="form-label" for="studentNameInput">ชื่อเล่นหรือชื่อนักเรียน</label>
+        <input id="studentNameInput" type="text" class="text-input" placeholder="เช่น น้องแพร, ต้นกล้า..." maxlength="40" />
+        <label class="form-label" style="margin-top: 14px;">เลือกไอคอนประจำตัว</label>
+        <div class="avatar-picker" id="avatarPicker">
+          <button type="button" class="avatar-opt" data-avatar="🎓">🎓</button>
+          <button type="button" class="avatar-opt" data-avatar="🧬">🧬</button>
+          <button type="button" class="avatar-opt" data-avatar="🔬">🔬</button>
+          <button type="button" class="avatar-opt" data-avatar="🩺">🩺</button>
+          <button type="button" class="avatar-opt" data-avatar="🌿">🌿</button>
+          <button type="button" class="avatar-opt" data-avatar="🚀">🚀</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelProfileModal">ยกเลิก</button>
+        <button class="btn btn-primary" id="saveProfileBtn">บันทึกข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (standard script tags so file:// and http:// both work seamlessly) -->
+  <script src="js/pronunciation.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/data-lessons.js"></script>
+  <script src="js/data-exercises.js"></script>
+  <script src="js/data-worksheets.js"></script>
+  <script src="js/data-exams.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/exam-guide.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
