@@ -305,6 +305,170 @@ window.BioSimulator = (function () {
   let bgMaster = null;
   let bgInterval = null;
   let bgBeat = 0;
+  let animFrameId = null;
+
+  function stopParticles() {
+    if (animFrameId) {
+      cancelAnimationFrame(animFrameId);
+      animFrameId = null;
+    }
+  }
+
+  function startStageParticles(canvas, stepNum) {
+    stopParticles();
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const W = 640;
+    const H = 360;
+    canvas.width = W;
+    canvas.height = H;
+
+    const particles = [];
+    const count = stepNum === 5 || stepNum === 6 ? 48 : 36;
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 2.5 + Math.random() * 4.5,
+        speed: 0.6 + Math.random() * 1.6,
+        angle: Math.random() * Math.PI * 2,
+        orbitR: 25 + Math.random() * 90,
+        phase: Math.random() * Math.PI * 2,
+        kind: i % 3
+      });
+    }
+
+    let t = 0;
+    function drawGlowDot(x, y, r, color, alpha) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.shadowBlur = r * 3.2;
+      ctx.shadowColor = color;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function loop() {
+      t += 0.025;
+      ctx.clearRect(0, 0, W, H);
+
+      if (stepNum === 1) {
+        // Stage 1: Saliva droplets falling + golden starch sparkles
+        particles.forEach(p => {
+          if (p.kind !== 0) {
+            p.y += p.speed * 1.5;
+            p.x += Math.sin(t + p.phase) * 0.6;
+            if (p.y > H) { p.y = -10; p.x = 120 + Math.random() * 400; }
+            drawGlowDot(p.x, p.y, p.r, '#38bdf8', 0.85);
+          } else {
+            const x = 320 + Math.cos(t * 1.4 + p.phase) * 95;
+            const y = 210 + Math.sin(t * 2 + p.phase) * 35;
+            drawGlowDot(x, y, p.r * 0.9, '#fbbf24', 0.75);
+          }
+        });
+      } else if (stepNum === 2) {
+        // Stage 2: Downward Peristalsis wave rings + bolus flow
+        for (let k = 0; k < 3; k++) {
+          const wy = ((t * 55 + k * 120) % (H + 60)) - 30;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 146, 60, 0.55)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(W * 0.5, wy, 56 + Math.sin(t * 3 + k) * 8, 14, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        particles.forEach(p => {
+          p.y += p.speed * 1.8;
+          if (p.y > H) { p.y = -10; p.x = W * 0.5 + (Math.random() - 0.5) * 90; }
+          drawGlowDot(p.x, p.y, p.r * 0.95, p.kind === 0 ? '#fb923c' : '#fde047', 0.82);
+        });
+      } else if (stepNum === 3) {
+        // Stage 3: Churning gastric acid HCl (amber) + Pepsin (violet) vortex
+        particles.forEach(p => {
+          p.angle += 0.018 * p.speed;
+          const x = W * 0.5 + Math.cos(p.angle) * (p.orbitR * 1.25);
+          const y = H * 0.54 + Math.sin(p.angle) * (p.orbitR * 0.78);
+          const col = p.kind === 0 ? '#c084fc' : '#facc15';
+          drawGlowDot(x, y, p.r, col, 0.82);
+        });
+      } else if (stepNum === 4) {
+        // Stage 4: Green bile stream from left + yellow pancreatic enzymes from right meeting in duodenum
+        particles.forEach(p => {
+          if (p.kind === 0) {
+            p.x += p.speed * 1.6;
+            p.y += Math.sin(t + p.phase) * 0.7 + 0.35;
+            if (p.x > W * 0.65 || p.y > H) { p.x = 120 + Math.random() * 80; p.y = 90 + Math.random() * 120; }
+            drawGlowDot(p.x, p.y, p.r, '#10b981', 0.88);
+          } else if (p.kind === 1) {
+            p.x -= p.speed * 1.4;
+            p.y += Math.cos(t + p.phase) * 0.6;
+            if (p.x < W * 0.35) { p.x = W - 90; p.y = 140 + Math.random() * 130; }
+            drawGlowDot(p.x, p.y, p.r * 0.9, '#fde047', 0.85);
+          } else {
+            const x = W * 0.52 + Math.cos(t * 2 + p.phase) * 55;
+            const y = H * 0.55 + Math.sin(t * 2.2 + p.phase) * 55;
+            drawGlowDot(x, y, p.r * 0.85, '#f97316', 0.82);
+          }
+        });
+      } else if (stepNum === 5) {
+        // Stage 5: Villi absorption — blue glucose inward + golden lipid up the central green lacteal
+        particles.forEach(p => {
+          if (p.kind === 0) {
+            // Golden lipid rising inside central lacteal
+            p.y -= p.speed * 1.4;
+            if (p.y < 60) { p.y = H - 10; p.x = W * 0.5 + (Math.random() - 0.5) * 34; }
+            drawGlowDot(p.x, p.y, p.r * 1.05, '#fbbf24', 0.9);
+          } else {
+            // Sparkling blue glucose & purple amino acids streaming into villus walls
+            const targetX = W * 0.5;
+            p.x += (targetX - p.x) * 0.015 * p.speed;
+            p.y += Math.sin(t * 2 + p.phase) * 0.6;
+            if (Math.abs(targetX - p.x) < 18) {
+              p.x = Math.random() < 0.5 ? 20 + Math.random() * 140 : W - 20 - Math.random() * 140;
+              p.y = 50 + Math.random() * 250;
+            }
+            drawGlowDot(p.x, p.y, p.r * 0.9, p.kind === 1 ? '#38bdf8' : '#c084fc', 0.86);
+          }
+        });
+      } else if (stepNum === 6) {
+        // Stage 6: Crystal-blue water droplets absorbing outward + glowing green E. coli shimmer
+        particles.forEach(p => {
+          if (p.kind !== 0) {
+            const dx = p.x - W * 0.5;
+            const dy = p.y - H * 0.5;
+            const dist = Math.hypot(dx, dy) || 1;
+            p.x += (dx / dist) * p.speed * 1.1;
+            p.y += (dy / dist) * p.speed * 1.1;
+            if (p.x < 0 || p.x > W || p.y < 0 || p.y > H) {
+              p.x = W * 0.5 + (Math.random() - 0.5) * 220;
+              p.y = H * 0.5 + (Math.random() - 0.5) * 140;
+            }
+            drawGlowDot(p.x, p.y, p.r * 0.95, '#38bdf8', 0.85);
+          } else {
+            const alpha = 0.4 + 0.5 * Math.abs(Math.sin(t * 2 + p.phase));
+            drawGlowDot(p.x, p.y, p.r * 0.85, '#34d399', alpha);
+          }
+        });
+      } else {
+        // Stage 7: Smooth downward rhythmic completion wave
+        particles.forEach(p => {
+          p.y += p.speed * 1.3;
+          if (p.y > H) { p.y = 20; p.x = W * 0.5 + (Math.random() - 0.5) * 120; }
+          drawGlowDot(p.x, p.y, p.r * 0.9, p.kind === 0 ? '#2dd4bf' : '#fde047', 0.78);
+        });
+      }
+
+      animFrameId = requestAnimationFrame(loop);
+    }
+
+    loop();
+  }
 
   const PROG = [
     { bass: 130.81, arp: [523.25, 659.25, 783.99, 987.77, 783.99, 659.25, 1046.50, 783.99] }, // Cmaj7
@@ -519,6 +683,7 @@ window.BioSimulator = (function () {
     if (timer) { clearTimeout(timer); timer = null; }
     stopVoice();
     stopBgMusic();
+    stopParticles();
   }
 
   function renderInto(containerEl) {
@@ -565,8 +730,9 @@ window.BioSimulator = (function () {
           <div>
             <div class="sim-visual-frame">
               <img src="assets/images/sim-stage${st.step}.jpg" alt="${st.title}" class="sim-visual-img" />
+              <canvas id="simParticleCanvas" class="sim-canvas-overlay"></canvas>
               <div class="sim-visual-overlay"></div>
-              <div class="sim-visual-top-badge">🎬 3D Medical View • ด่านที่ ${st.step} / ${STAGES.length}</div>
+              <div class="sim-visual-top-badge">🎬 3D Live Motion • ด่านที่ ${st.step} / ${STAGES.length}</div>
               <div class="sim-visual-bottom-caption">
                 <span>${st.title}</span>
                 <span style="background:rgba(20,184,166,0.9); padding:2px 10px; border-radius:999px; font-size:0.78rem;">${st.phText}</span>
@@ -703,6 +869,10 @@ window.BioSimulator = (function () {
     if (window.BioPronunciation) {
       window.BioPronunciation.annotateDOM(containerEl);
     }
+
+    // Start 60fps stage-specific biological particle animation overlay
+    const pCanvas = containerEl.querySelector('#simParticleCanvas');
+    startStageParticles(pCanvas, st.step);
   }
 
   return { renderInto, stopAutoPlay };
