@@ -296,42 +296,76 @@ window.BioSimulator = (function () {
   let playing = false;
   let voiceOn = true;
   let musicOn = true;
+  let musicVol = 0.34;
   let timer = null;
   let currentAudio = null;
 
-  // Gentle Relaxing Background Music Synthesizer (Web Audio API — Soft Acoustic/Lo-Fi)
+  // Upbeat, Bright Science-Adventure Background Music (118 BPM Web Audio Groove)
   let bgCtx = null;
   let bgMaster = null;
   let bgInterval = null;
-  let bgStep = 0;
+  let bgBeat = 0;
 
-  const CHORDS = [
-    [261.63, 329.63, 392.00, 493.88], // Cmaj7
-    [220.00, 261.63, 329.63, 392.00], // Am7
-    [174.61, 220.00, 261.63, 329.63], // Fmaj7
-    [196.00, 246.94, 293.66, 392.00]  // G6
+  const PROG = [
+    { bass: 130.81, arp: [523.25, 659.25, 783.99, 987.77, 783.99, 659.25, 1046.50, 783.99] }, // Cmaj7
+    { bass: 110.00, arp: [440.00, 523.25, 659.25, 783.99, 659.25, 523.25, 880.00, 659.25] },  // Am7
+    { bass: 87.31,  arp: [349.23, 440.00, 523.25, 659.25, 523.25, 440.00, 698.46, 523.25] },  // Fmaj7
+    { bass: 98.00,  arp: [392.00, 493.88, 587.33, 783.99, 587.33, 493.88, 783.99, 987.77] }   // G6
   ];
 
-  function playSoftNote(freq, startTime, duration, vol) {
+  function playSynthPluck(freq, startTime, duration, vol, type = 'triangle') {
     if (!bgCtx || !bgMaster) return;
     const osc = bgCtx.createOscillator();
     const gain = bgCtx.createGain();
     const filter = bgCtx.createBiquadFilter();
-    osc.type = 'triangle';
+    osc.type = type;
     osc.frequency.setValueAtTime(freq, startTime);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1100, startTime);
+    filter.frequency.setValueAtTime(2800, startTime);
+    filter.frequency.exponentialRampToValueAtTime(900, startTime + duration);
 
     gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(vol, startTime + 0.08);
+    gain.gain.linearRampToValueAtTime(vol, startTime + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
 
     osc.connect(filter);
     filter.connect(gain);
     gain.connect(bgMaster);
     osc.start(startTime);
-    osc.stop(startTime + duration + 0.05);
+    osc.stop(startTime + duration + 0.04);
+  }
+
+  function playSoftKick(startTime) {
+    if (!bgCtx || !bgMaster) return;
+    const osc = bgCtx.createOscillator();
+    const gain = bgCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(140, startTime);
+    osc.frequency.exponentialRampToValueAtTime(48, startTime + 0.12);
+    gain.gain.setValueAtTime(0.45, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.14);
+    osc.connect(gain);
+    gain.connect(bgMaster);
+    osc.start(startTime);
+    osc.stop(startTime + 0.16);
+  }
+
+  function playStageChime() {
+    if (!musicOn) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!bgCtx) {
+      bgCtx = new AudioCtx();
+      bgMaster = bgCtx.createGain();
+      bgMaster.gain.value = musicVol;
+      bgMaster.connect(bgCtx.destination);
+    }
+    if (bgCtx.state === 'suspended') bgCtx.resume().catch(() => {});
+    const t = bgCtx.currentTime;
+    [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+      playSynthPluck(f, t + i * 0.06, 0.35, 0.32, 'sine');
+    });
   }
 
   function startBgMusic() {
@@ -349,24 +383,38 @@ window.BioSimulator = (function () {
     }
     const now = bgCtx.currentTime;
     bgMaster.gain.cancelScheduledValues(now);
-    bgMaster.gain.setTargetAtTime(0.11, now, 0.35);
+    bgMaster.gain.setTargetAtTime(musicVol, now, 0.2);
 
     if (bgInterval) return;
-    const triggerBar = () => {
+    // 118 BPM eighth-note step (~254ms)
+    const stepMs = 254;
+    const tick = () => {
       if (!bgCtx || !musicOn) return;
       const t = bgCtx.currentTime;
-      const chord = CHORDS[bgStep % CHORDS.length];
-      // Warm pad chord + gentle arpeggio plucks
-      chord.forEach((f, i) => {
-        playSoftNote(f, t + i * 0.14, 2.3, 0.22);
-      });
-      // Delicate high bell sparkle
-      playSoftNote(chord[3] * 2, t + 1.05, 1.1, 0.09);
-      playSoftNote(chord[2] * 2, t + 1.65, 0.9, 0.07);
-      bgStep++;
+      const barIdx = Math.floor(bgBeat / 8) % PROG.length;
+      const stepInBar = bgBeat % 8;
+      const cur = PROG[barIdx];
+
+      // Upbeat kick on beats 1 and 3 (steps 0 and 4)
+      if (stepInBar === 0 || stepInBar === 4) {
+        playSoftKick(t);
+      }
+      // Bouncy bassline on steps 0, 3, 4, 6
+      if (stepInBar === 0 || stepInBar === 3 || stepInBar === 4 || stepInBar === 6) {
+        playSynthPluck(cur.bass, t, 0.24, 0.36, 'triangle');
+      }
+      // Bright sparkling melody arpeggio every eighth note
+      const noteFreq = cur.arp[stepInBar];
+      playSynthPluck(noteFreq, t, 0.22, 0.24, 'triangle');
+      // Soft chord shimmer on beat 1
+      if (stepInBar === 0) {
+        playSynthPluck(cur.arp[0] / 2, t, 1.4, 0.18, 'sine');
+        playSynthPluck(cur.arp[1] / 2, t, 1.4, 0.16, 'sine');
+      }
+      bgBeat++;
     };
-    triggerBar();
-    bgInterval = setInterval(triggerBar, 2400);
+    tick();
+    bgInterval = setInterval(tick, stepMs);
   }
 
   function stopBgMusic() {
@@ -377,7 +425,7 @@ window.BioSimulator = (function () {
     if (bgCtx && bgMaster) {
       const now = bgCtx.currentTime;
       bgMaster.gain.cancelScheduledValues(now);
-      bgMaster.gain.setTargetAtTime(0.0001, now, 0.25);
+      bgMaster.gain.setTargetAtTime(0.0001, now, 0.2);
     }
   }
 
@@ -432,10 +480,15 @@ window.BioSimulator = (function () {
       return;
     }
     stopVoice();
-    if (musicOn) startBgMusic();
-    const audioPath = `assets/audio/stage${stageObj.step}.mp3?v=2`;
+    if (musicOn) {
+      playStageChime();
+      startBgMusic();
+    }
+    const audioPath = `assets/audio/stage${stageObj.step}.mp3?v=3`;
     const audio = new Audio(audioPath);
-    audio.playbackRate = 1.12;
+    audio.playbackRate = 1.22;
+    audio.preservesPitch = true;
+    audio.volume = 1.0;
     currentAudio = audio;
     audio.onended = () => {
       if (currentAudio === audio) currentAudio = null;
@@ -489,6 +542,10 @@ window.BioSimulator = (function () {
             <button class="btn btn-sm ${musicOn ? 'btn-primary' : 'btn-secondary'}" id="simMusicBtn">
               ${musicOn ? '🎵 ดนตรีคลอ: เปิด' : '🎵 ดนตรีคลอ: ปิด'}
             </button>
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.8rem; color:var(--text-muted); background:var(--surface-alt); padding:4px 10px; border-radius:9px; border:1px solid var(--border);">
+              <span>🔊</span>
+              <input type="range" id="simMusicVol" min="0.1" max="0.7" step="0.05" value="${musicVol}" style="width:68px; accent-color:var(--primary); cursor:pointer;" title="ปรับความดังเสียงดนตรีคลอ" />
+            </label>
             <button class="btn btn-sm ${playing ? 'btn-accent' : 'btn-indigo'}" id="simPlayBtn">
               ${playing ? '⏸ หยุดชั่วคราว' : '▶ เล่นอัตโนมัติตั้งแต่ด่านนี้'}
             </button>
@@ -599,6 +656,16 @@ window.BioSimulator = (function () {
       else if (playing || currentAudio) startBgMusic();
       renderInto(containerEl);
     };
+
+    const volSlider = containerEl.querySelector('#simMusicVol');
+    if (volSlider) {
+      volSlider.oninput = () => {
+        musicVol = Number(volSlider.value);
+        if (bgCtx && bgMaster && musicOn && (playing || currentAudio)) {
+          bgMaster.gain.setTargetAtTime(musicVol, bgCtx.currentTime, 0.1);
+        }
+      };
+    }
 
     containerEl.querySelector('#simPlayBtn').onclick = () => {
       if (playing) {
