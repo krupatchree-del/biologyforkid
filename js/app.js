@@ -1784,6 +1784,18 @@
     const wsCount = s.attempts.filter(a => a.category === 'worksheet').length;
     const examCount = s.attempts.filter(a => a.category === 'exam').length;
 
+    // Calculate E1 (Process Efficiency: exercises + worksheets) & E2 (Product Efficiency: exams)
+    const formative = s.attempts.filter(a => a.category === 'exercise' || a.category === 'worksheet');
+    const summative = s.attempts.filter(a => a.category === 'exam');
+    const sumX = formative.reduce((acc, a) => acc + (a.score || 0), 0);
+    const sumA = formative.reduce((acc, a) => acc + (a.total || 0), 0);
+    const sumF = summative.reduce((acc, a) => acc + (a.score || 0), 0);
+    const sumB = summative.reduce((acc, a) => acc + (a.total || 0), 0);
+    const e1Val = sumA > 0 ? Number(((sumX / sumA) * 100).toFixed(2)) : null;
+    const e2Val = sumB > 0 ? Number(((sumF / sumB) * 100).toFixed(2)) : null;
+    const eDiff = (e1Val !== null && e2Val !== null) ? Number(Math.abs(e1Val - e2Val).toFixed(2)) : null;
+    const ePass = (e1Val !== null && e2Val !== null && e1Val >= 80 && e2Val >= 80);
+
     mainEl.innerHTML = `
       <div class="grid-3" style="margin-bottom:20px;">
         <div class="kpi-card">
@@ -1806,6 +1818,45 @@
             <div class="kpi-value">${examCount} ครั้ง</div>
             <div class="kpi-label">ทำข้อสอบวัดระดับสะสม</div>
           </div>
+        </div>
+      </div>
+
+      <!-- E1 / E2 Educational Innovation Efficiency Card -->
+      <div class="card" style="margin-bottom:20px; border-color:var(--indigo-soft);">
+        <div class="card-header">
+          <div>
+            <span class="badge badge-indigo">📊 วิเคราะห์ประสิทธิภาพนวัตกรรมทางการศึกษา (เกณฑ์ 80/80)</span>
+            <h3 class="card-title" style="margin-top:6px;">ค่าประสิทธิภาพกระบวนการ (E1) และผลลัพธ์ (E2)</h3>
+          </div>
+          <span class="badge ${ePass ? 'badge-green' : (e1Val === null && e2Val === null ? 'badge-teal' : 'badge-amber')}">
+            ${e1Val === null && e2Val === null ? 'รอข้อมูลแบบฝึกและข้อสอบ' : ePass ? '✅ ผ่านเกณฑ์ 80/80!' : '⏳ กำลังพัฒนาสู่เกณฑ์ 80/80'}
+          </span>
+        </div>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div style="padding:14px; border-radius:14px; background:var(--surface-alt); border:1px solid var(--border); text-align:center;">
+            <div style="font-size:0.82rem; color:var(--text-light);">ประสิทธิภาพกระบวนการ (E1)</div>
+            <div style="font-size:1.75rem; font-weight:700; color:var(--primary); font-family:var(--font-heading);">
+              ${e1Val !== null ? e1Val + '%' : '—'}
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">จากแบบฝึกหัด + ใบงาน (${formative.length} ครั้ง • ${sumX}/${sumA} คะแนน)</div>
+          </div>
+          <div style="padding:14px; border-radius:14px; background:var(--surface-alt); border:1px solid var(--border); text-align:center;">
+            <div style="font-size:0.82rem; color:var(--text-light);">ประสิทธิภาพผลลัพธ์ (E2)</div>
+            <div style="font-size:1.75rem; font-weight:700; color:var(--indigo); font-family:var(--font-heading);">
+              ${e2Val !== null ? e2Val + '%' : '—'}
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">จากข้อสอบวัดระดับ (${summative.length} ครั้ง • ${sumF}/${sumB} คะแนน)</div>
+          </div>
+          <div style="padding:14px; border-radius:14px; background:var(--surface-alt); border:1px solid var(--border); text-align:center;">
+            <div style="font-size:0.82rem; color:var(--text-light);">ผลต่าง |E1 - E2| (เกณฑ์ ≤ 5)</div>
+            <div style="font-size:1.75rem; font-weight:700; color:${eDiff !== null && eDiff <= 5 ? 'var(--success)' : 'var(--accent)'}; font-family:var(--font-heading);">
+              ${eDiff !== null ? eDiff : '—'}
+            </div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">E1/E2 = ${e1Val !== null ? e1Val : '0'} / ${e2Val !== null ? e2Val : '0'}</div>
+          </div>
+        </div>
+        <div style="font-size:0.84rem; color:var(--text-muted);">
+          สูตรชัยยงค์ พรหมวงศ์: <strong>E1 = (ΣX / ΣA) × 100</strong> (คะแนนระหว่างเรียน) และ <strong>E2 = (ΣF / ΣB) × 100</strong> (คะแนนสอบหลังเรียน) — ข้อมูลถูกส่งไปคำนวณอัตโนมัติในแท็บ <strong>"วิเคราะห์ประสิทธิภาพ E1-E2"</strong> ของ Google Sheet ด้วยครับ
         </div>
       </div>
 
