@@ -30,7 +30,7 @@ window.BioChatbot = (function () {
     }
   }
 
-  function saveChatLogEntry(question, answer, mode) {
+  function saveChatLogEntry(question, answer, mode, skipRemoteSync) {
     const studentName = (window.BioStore && window.BioStore.getState().studentName) || 'นักเรียน ม.ปลาย';
     const entry = {
       id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -46,8 +46,8 @@ window.BioChatbot = (function () {
       localStorage.setItem(CHAT_LOG_KEY, JSON.stringify(logs));
     } catch (e) {}
 
-    // Automatically sync Q&A log to Google Sheets
-    if (window.BioSheetsSync && window.BioSheetsSync.syncChatLog) {
+    // Automatically sync Q&A log to Google Sheets (unless server proxy already logged it)
+    if (!skipRemoteSync && window.BioSheetsSync && window.BioSheetsSync.syncChatLog) {
       window.BioSheetsSync.syncChatLog(entry);
     }
     try {
@@ -78,7 +78,7 @@ window.BioChatbot = (function () {
   let messages = [
     {
       role: 'bot',
-      text: 'สวัสดีครับ! พี่คือ **พี่ติวเตอร์ BioDigest** 🧬\nสงสัยตรงไหนเกี่ยวกับ **ระบบย่อยอาหารของมนุษย์** (อวัยวะ เอนไซม์ ค่า pH ฮอร์โมน การดูดซึม หรือแนวข้อสอบ) พิมพ์ถามพี่ได้เลย หรือกดเลือกคำถามยอดฮิตด้านล่างก็ได้นะ!'
+      text: 'สวัสดีครับ! พี่คือ **พี่ติวเตอร์ AI** 🤖✨\nถามได้ **ทุกเรื่อง ทุกวิชา** ไม่จำกัดเฉพาะระบบย่อยอาหาร (ชีวะ เคมี ฟิสิกส์ คณิต อังกฤษ การบ้าน ความรู้ทั่วไป หรือแนวข้อสอบ) พิมพ์ถามพี่ได้เลยครับ!'
     }
   ];
 
@@ -211,9 +211,45 @@ window.BioChatbot = (function () {
 
     let replyText = '';
     let usedAI = false;
+    let savedByServer = false;
 
-    // Try Netlify AI Gateway endpoint when running over http/https
-    if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+    // 1) Try shared Google Apps Script Gemini Proxy first (works on GitHub Pages & all devices for ANY topic!)
+    const sheetEndpoint = (window.BioSheetsSync && window.BioSheetsSync.getEndpoint)
+      ? window.BioSheetsSync.getEndpoint()
+      : '';
+    if (sheetEndpoint && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+      try {
+        const studentName = (window.BioStore && window.BioStore.getState().studentName) || 'นักเรียน ม.ปลาย';
+        const historyPayload = messages.slice(0, -1).slice(-8).map(m => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          text: m.text
+        }));
+        const res = await fetch(sheetEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            type: 'tutor',
+            studentName,
+            model: 'gemini-3.8-flash',
+            message: clean,
+            history: historyPayload
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok && data.reply) {
+            replyText = data.reply;
+            usedAI = true;
+            savedByServer = true;
+          }
+        }
+      } catch (e) {
+        // Fall through to Netlify endpoint or local fallback
+      }
+    }
+
+    // 2) Try Netlify AI Gateway endpoint if still empty
+    if (!replyText && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
       try {
         const historyPayload = messages.slice(0, -1).slice(-8).map(m => ({
           role: m.role === 'user' ? 'user' : 'model',
@@ -242,7 +278,7 @@ window.BioChatbot = (function () {
 
     const mode = usedAI ? 'ai' : 'kb';
     messages.push({ role: 'bot', text: replyText, mode });
-    saveChatLogEntry(clean, replyText, mode);
+    saveChatLogEntry(clean, replyText, mode, savedByServer);
     isSending = false;
     renderWidget();
   }
