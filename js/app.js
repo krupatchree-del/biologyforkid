@@ -291,9 +291,11 @@
 
     // Next recommended lesson
     const nextLesson = LessonsData.lessons.find(l => !s.completedLessons.includes(l.id)) || LessonsData.lessons[0];
-    const shareUrl = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
-      ? (window.location.origin + window.location.pathname)
-      : 'https://krupatchree-del.github.io/biologyforkid/';
+    const shareUrl = window.BioSheetsSync
+      ? window.BioSheetsSync.getAutoConnectShareUrl()
+      : ((window.location.protocol === 'http:' || window.location.protocol === 'https:')
+        ? (window.location.origin + window.location.pathname)
+        : 'https://krupatchree-del.github.io/biologyforkid/');
     const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(shareUrl)}`;
 
     mainEl.innerHTML = `
@@ -1807,6 +1809,8 @@
         </div>
       </div>
 
+      ${window.BioSheetsSync ? window.BioSheetsSync.renderPanelHtml() : ''}
+
       <div class="card" style="margin-bottom:20px;">
         <div class="card-header">
           <h3 class="card-title">📈 แนวโน้มคะแนนพัฒนาการ (12 ครั้งล่าสุด)</h3>
@@ -1874,6 +1878,10 @@
         `}
       </div>
     `;
+
+    if (window.BioSheetsSync) {
+      window.BioSheetsSync.bindPanelEvents(mainEl, showToast, render);
+    }
 
     document.getElementById('exportDataBtn').onclick = () => {
       const blob = new Blob([Store.exportJSON()], { type: 'application/json' });

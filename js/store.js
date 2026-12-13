@@ -89,6 +89,10 @@ window.BioStore = (function () {
         state.topicStats[lessonId] = { correct: 0, total: 0 };
       }
       saveState();
+      if (window.BioSheetsSync) {
+        const t = TOPICS.find(x => x.id === lessonId);
+        window.BioSheetsSync.syncLesson(lessonId, t ? t.name : lessonId, state.studentName);
+      }
       return true;
     }
     return false;
@@ -156,6 +160,9 @@ window.BioStore = (function () {
     }
 
     saveState();
+    if (window.BioSheetsSync) {
+      window.BioSheetsSync.syncAttempt(entry, state.studentName, getOverallMastery());
+    }
     return entry;
   }
 
