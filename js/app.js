@@ -148,6 +148,16 @@
     }
   }
 
+  const VIEW_BANNERS = {
+    guide: 'assets/images/sim-stage2.jpg?v=6',
+    lessons: 'assets/images/sim-stage4.jpg?v=6',
+    simulator: 'assets/images/sim-stage3.jpg?v=6',
+    exercises: 'assets/images/sim-stage5.jpg?v=6',
+    worksheets: 'assets/images/sim-stage1.jpg?v=6',
+    exams: 'assets/images/bg-exams-3d.jpg?v=6',
+    analytics: 'assets/images/sim-stage7.jpg?v=6'
+  };
+
   function updateChrome() {
     const s = Store.getState();
     const rank = Store.getRankInfo();
@@ -173,6 +183,9 @@
     const meta = (window.BioSettings && window.BioSettings.getViewMeta(ui.view)) || VIEW_META[ui.view] || VIEW_META.dashboard;
     pageTitleEl.textContent = meta.title;
     pageSubtitleEl.textContent = meta.subtitle;
+
+    const mainWrapper = document.querySelector('.main-wrapper');
+    if (mainWrapper) mainWrapper.dataset.view = ui.view;
   }
 
   function navigate(view) {
@@ -1876,6 +1889,16 @@
     else if (ui.view === 'worksheets') renderWorksheets();
     else if (ui.view === 'exams') renderExams();
     else if (ui.view === 'analytics') renderAnalytics();
+
+    // Prepend thematic 3D menu banner on non-dashboard views
+    if (ui.view !== 'dashboard' && VIEW_BANNERS[ui.view]) {
+      const meta = (window.BioSettings && window.BioSettings.getViewMeta(ui.view)) || VIEW_META[ui.view];
+      const bannerEl = document.createElement('div');
+      bannerEl.className = 'menu-3d-banner no-print';
+      bannerEl.style.backgroundImage = `linear-gradient(90deg, rgba(8, 38, 46, 0.78) 0%, rgba(8, 38, 46, 0.42) 56%, rgba(8, 38, 46, 0.08) 100%), url('${VIEW_BANNERS[ui.view]}')`;
+      bannerEl.innerHTML = `<h3>${escapeHtml(meta.title)}</h3><p>${escapeHtml(meta.subtitle)}</p>`;
+      mainEl.prepend(bannerEl);
+    }
 
     if (window.BioPronunciation) {
       window.BioPronunciation.annotateDOM(mainEl);
