@@ -1482,6 +1482,69 @@ h1, h2, h3, h4, h5, button, .nav-label, .badge, .stat-value {
   display: block;
 }
 
+/* Realistic 3D Simulator Stage Frame */
+.sim-visual-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0f172a;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+}
+
+.sim-visual-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  animation: simKenBurns 14s ease-in-out infinite alternate;
+}
+
+.sim-visual-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.42) 0%, rgba(15, 23, 42, 0) 35%, rgba(15, 23, 42, 0) 62%, rgba(15, 23, 42, 0.72) 100%);
+  pointer-events: none;
+}
+
+.sim-visual-top-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(15, 23, 42, 0.74);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: var(--font-heading);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.sim-visual-bottom-caption {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@keyframes simKenBurns {
+  0% { transform: scale(1) translate(0, 0); }
+  100% { transform: scale(1.08) translate(-1%, -1%); }
+}
+
 .sim-chew-top { animation: simChewTop 1.2s ease-in-out infinite; }
 .sim-chew-bot { animation: simChewBot 1.2s ease-in-out infinite; }
 .sim-drop1 { animation: simDrop 1.4s ease-in infinite; }

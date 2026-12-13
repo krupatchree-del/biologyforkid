@@ -407,8 +407,14 @@ window.BioSimulator = (function () {
 
         <div class="grid-2" style="align-items:start;">
           <div>
-            <div style="border:1px solid var(--border); border-radius:18px; overflow:hidden; background:#fff; box-shadow:var(--shadow-sm);">
-              ${st.renderSvg()}
+            <div class="sim-visual-frame">
+              <img src="assets/images/sim-stage${st.step}.jpg" alt="${st.title}" class="sim-visual-img" />
+              <div class="sim-visual-overlay"></div>
+              <div class="sim-visual-top-badge">🎬 3D Medical View • ด่านที่ ${st.step} / ${STAGES.length}</div>
+              <div class="sim-visual-bottom-caption">
+                <span>${st.title}</span>
+                <span style="background:rgba(20,184,166,0.9); padding:2px 10px; border-radius:999px; font-size:0.78rem;">${st.phText}</span>
+              </div>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
               <button class="btn btn-secondary btn-sm" id="simPrevBtn" ${idx === 0 ? 'disabled' : ''}>← ด่านก่อนหน้า</button>
