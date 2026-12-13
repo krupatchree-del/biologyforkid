@@ -295,8 +295,91 @@ window.BioSimulator = (function () {
   let idx = 0;
   let playing = false;
   let voiceOn = true;
+  let musicOn = true;
   let timer = null;
   let currentAudio = null;
+
+  // Gentle Relaxing Background Music Synthesizer (Web Audio API — Soft Acoustic/Lo-Fi)
+  let bgCtx = null;
+  let bgMaster = null;
+  let bgInterval = null;
+  let bgStep = 0;
+
+  const CHORDS = [
+    [261.63, 329.63, 392.00, 493.88], // Cmaj7
+    [220.00, 261.63, 329.63, 392.00], // Am7
+    [174.61, 220.00, 261.63, 329.63], // Fmaj7
+    [196.00, 246.94, 293.66, 392.00]  // G6
+  ];
+
+  function playSoftNote(freq, startTime, duration, vol) {
+    if (!bgCtx || !bgMaster) return;
+    const osc = bgCtx.createOscillator();
+    const gain = bgCtx.createGain();
+    const filter = bgCtx.createBiquadFilter();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1100, startTime);
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(vol, startTime + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(bgMaster);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
+  }
+
+  function startBgMusic() {
+    if (!musicOn) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!bgCtx) {
+      bgCtx = new AudioCtx();
+      bgMaster = bgCtx.createGain();
+      bgMaster.gain.value = 0.0001;
+      bgMaster.connect(bgCtx.destination);
+    }
+    if (bgCtx.state === 'suspended') {
+      bgCtx.resume().catch(() => {});
+    }
+    const now = bgCtx.currentTime;
+    bgMaster.gain.cancelScheduledValues(now);
+    bgMaster.gain.setTargetAtTime(0.11, now, 0.35);
+
+    if (bgInterval) return;
+    const triggerBar = () => {
+      if (!bgCtx || !musicOn) return;
+      const t = bgCtx.currentTime;
+      const chord = CHORDS[bgStep % CHORDS.length];
+      // Warm pad chord + gentle arpeggio plucks
+      chord.forEach((f, i) => {
+        playSoftNote(f, t + i * 0.14, 2.3, 0.22);
+      });
+      // Delicate high bell sparkle
+      playSoftNote(chord[3] * 2, t + 1.05, 1.1, 0.09);
+      playSoftNote(chord[2] * 2, t + 1.65, 0.9, 0.07);
+      bgStep++;
+    };
+    triggerBar();
+    bgInterval = setInterval(triggerBar, 2400);
+  }
+
+  function stopBgMusic() {
+    if (bgInterval) {
+      clearInterval(bgInterval);
+      bgInterval = null;
+    }
+    if (bgCtx && bgMaster) {
+      const now = bgCtx.currentTime;
+      bgMaster.gain.cancelScheduledValues(now);
+      bgMaster.gain.setTargetAtTime(0.0001, now, 0.25);
+    }
+  }
 
   function stopVoice() {
     if (currentAudio) {
@@ -310,6 +393,9 @@ window.BioSimulator = (function () {
     }
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
+    }
+    if (!playing) {
+      stopBgMusic();
     }
   }
 
@@ -333,8 +419,8 @@ window.BioSimulator = (function () {
     u.lang = 'th-TH';
     const bestVoice = pickBestThaiVoice();
     if (bestVoice) u.voice = bestVoice;
-    u.rate = 0.95;
-    u.pitch = 1.02;
+    u.rate = 1.1;
+    u.pitch = 1.08;
     u.onend = () => { if (onEnd) onEnd(); };
     u.onerror = () => { if (onEnd) onEnd(); };
     window.speechSynthesis.speak(u);
@@ -346,22 +432,31 @@ window.BioSimulator = (function () {
       return;
     }
     stopVoice();
-    const audioPath = `assets/audio/stage${stageObj.step}.mp3`;
+    if (musicOn) startBgMusic();
+    const audioPath = `assets/audio/stage${stageObj.step}.mp3?v=2`;
     const audio = new Audio(audioPath);
+    audio.playbackRate = 1.12;
     currentAudio = audio;
     audio.onended = () => {
       if (currentAudio === audio) currentAudio = null;
+      if (!playing) stopBgMusic();
       if (onEnd) onEnd();
     };
     audio.onerror = () => {
       if (currentAudio === audio) currentAudio = null;
-      speakThaiFallback(stageObj.narration, onEnd);
+      speakThaiFallback(stageObj.narration, () => {
+        if (!playing) stopBgMusic();
+        if (onEnd) onEnd();
+      });
     };
     const p = audio.play();
     if (p && typeof p.catch === 'function') {
       p.catch(() => {
         if (currentAudio === audio) currentAudio = null;
-        speakThaiFallback(stageObj.narration, onEnd);
+        speakThaiFallback(stageObj.narration, () => {
+          if (!playing) stopBgMusic();
+          if (onEnd) onEnd();
+        });
       });
     }
   }
@@ -370,6 +465,7 @@ window.BioSimulator = (function () {
     playing = false;
     if (timer) { clearTimeout(timer); timer = null; }
     stopVoice();
+    stopBgMusic();
   }
 
   function renderInto(containerEl) {
@@ -389,6 +485,9 @@ window.BioSimulator = (function () {
             </button>
             <button class="btn btn-sm ${voiceOn ? 'btn-primary' : 'btn-secondary'}" id="simVoiceBtn">
               ${voiceOn ? '🔊 เสียงบรรยายไทย: เปิด' : '🔇 เสียงบรรยายไทย: ปิด'}
+            </button>
+            <button class="btn btn-sm ${musicOn ? 'btn-primary' : 'btn-secondary'}" id="simMusicBtn">
+              ${musicOn ? '🎵 ดนตรีคลอ: เปิด' : '🎵 ดนตรีคลอ: ปิด'}
             </button>
             <button class="btn btn-sm ${playing ? 'btn-accent' : 'btn-indigo'}" id="simPlayBtn">
               ${playing ? '⏸ หยุดชั่วคราว' : '▶ เล่นอัตโนมัติตั้งแต่ด่านนี้'}
@@ -491,6 +590,13 @@ window.BioSimulator = (function () {
     containerEl.querySelector('#simVoiceBtn').onclick = () => {
       voiceOn = !voiceOn;
       if (!voiceOn) stopVoice();
+      renderInto(containerEl);
+    };
+
+    containerEl.querySelector('#simMusicBtn').onclick = () => {
+      musicOn = !musicOn;
+      if (!musicOn) stopBgMusic();
+      else if (playing || currentAudio) startBgMusic();
       renderInto(containerEl);
     };
 
