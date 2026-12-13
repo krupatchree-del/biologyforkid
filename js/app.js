@@ -291,6 +291,10 @@
 
     // Next recommended lesson
     const nextLesson = LessonsData.lessons.find(l => !s.completedLessons.includes(l.id)) || LessonsData.lessons[0];
+    const shareUrl = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+      ? (window.location.origin + window.location.pathname)
+      : 'https://krupatchree-del.github.io/biologyforkid/';
+    const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(shareUrl)}`;
 
     mainEl.innerHTML = `
       <section class="hero-banner">
@@ -398,6 +402,29 @@
         </div>
       </div>
 
+      <div class="card" style="margin-bottom:20px; border-color:var(--primary-soft);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+          <div style="flex:1; min-width:240px;">
+            <span class="badge badge-teal" style="margin-bottom:8px;">📱 แชร์เข้าเรียนผ่านมือถือ / แท็บเล็ต</span>
+            <h3 style="font-size:1.18rem; margin-bottom:6px;">สแกน QR Code เพื่อเปิดแดชบอร์ดบนอุปกรณ์อื่นได้ทันที</h3>
+            <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">
+              ใช้กล้องมือถือหรือไอแพดสแกน QR Code ด้านข้าง เพื่อเข้าเรียน ทำแบบฝึกหัด ใบงาน และข้อสอบได้ทุกที่ทุกเวลา
+            </p>
+            <div style="font-size:0.84rem; color:var(--primary); font-weight:600; word-break:break-all; background:var(--primary-bg); padding:8px 12px; border-radius:10px; margin-bottom:12px;">
+              ${escapeHtml(shareUrl)}
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="homeCopyUrlBtn">📋 คัดลอกลิงก์</button>
+              <a class="btn btn-secondary btn-sm" href="${qrImgUrl}" download="biodigest-qrcode.png" target="_blank" rel="noopener">⬇️ บันทึกรูป QR Code</a>
+            </div>
+          </div>
+          <div style="background:#fff; padding:12px; border-radius:16px; border:2px solid var(--border); box-shadow:var(--shadow-sm); flex-shrink:0; text-align:center;">
+            <img src="${qrImgUrl}" alt="QR Code เข้าเรียน BioDigest ม.ปลาย" style="width:168px; height:168px; display:block;" />
+            <div style="font-size:0.75rem; color:#475569; font-weight:600; margin-top:6px;">สแกนเพื่อเข้าเรียน</div>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">🏅 เหรียญรางวัลความสำเร็จ (Achievements)</h3>
@@ -430,6 +457,14 @@
       ui.lessonSubTab = 'chapters';
       navigate('lessons');
     };
+    const homeCopyBtn = document.getElementById('homeCopyUrlBtn');
+    if (homeCopyBtn) {
+      homeCopyBtn.onclick = () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(shareUrl).then(() => showToast('✅ คัดลอกลิงก์เรียบร้อยแล้ว!'));
+        }
+      };
+    }
   }
 
   /* ==================== 2. LESSONS & ANATOMY VIEW ==================== */
