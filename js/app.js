@@ -101,6 +101,10 @@
       title: 'คลังข้อสอบ 4 ระดับ (ง่าย → A-Level)',
       subtitle: 'วัดระดับความเข้าใจจากพื้นฐานสู่โจทย์วิเคราะห์การทดลองระดับสอบเข้ามหาวิทยาลัย'
     },
+    tutor: {
+      title: 'AI Tutor ส่วนตัว (Google Gemini รุ่นฟรีล่าสุด)',
+      subtitle: 'ห้องติวอัจฉริยะถาม-ตอบได้ครบทุกวิชา ทุกเรื่อง พร้อมบันทึกประวัติลง Google Sheet อัตโนมัติ'
+    },
     analytics: {
       title: 'รายงานพัฒนาการและประวัติคะแนน',
       subtitle: 'บันทึกผลการทำแบบฝึก ใบงาน และข้อสอบทุกครั้งเพื่อติดตามการเติบโต'
@@ -160,6 +164,7 @@
     exercises: 'assets/images/sim-stage5.jpg?v=6',
     worksheets: 'assets/images/sim-stage1.jpg?v=6',
     exams: 'assets/images/bg-exams-3d.jpg?v=6',
+    tutor: 'assets/images/bg-exams-3d.jpg?v=6',
     analytics: 'assets/images/sim-stage7.jpg?v=6'
   };
 
@@ -2122,6 +2127,7 @@
     else if (ui.view === 'exercises') renderExercises();
     else if (ui.view === 'worksheets') renderWorksheets();
     else if (ui.view === 'exams') renderExams();
+    else if (ui.view === 'tutor' && window.BioTutorPage) window.BioTutorPage.renderInto(mainEl, showToast);
     else if (ui.view === 'analytics') renderAnalytics();
 
     // Prepend thematic 3D menu banner on non-dashboard views

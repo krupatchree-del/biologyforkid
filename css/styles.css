@@ -448,7 +448,8 @@ h1, h2, h3, h4, h5, button, .nav-label, .badge, .stat-value {
 .main-wrapper[data-view="worksheets"] {
   background-image: linear-gradient(180deg, rgba(244, 247, 246, 0.78), rgba(244, 247, 246, 0.88)), url('../assets/images/sim-stage1.jpg?v=6');
 }
-.main-wrapper[data-view="exams"] {
+.main-wrapper[data-view="exams"],
+.main-wrapper[data-view="tutor"] {
   background-image: linear-gradient(180deg, rgba(244, 247, 246, 0.78), rgba(244, 247, 246, 0.88)), url('../assets/images/bg-exams-3d.jpg?v=6');
 }
 .main-wrapper[data-view="analytics"] {
@@ -475,7 +476,8 @@ html[data-mode="dark"] .main-wrapper[data-view="exercises"] {
 html[data-mode="dark"] .main-wrapper[data-view="worksheets"] {
   background-image: linear-gradient(180deg, rgba(11, 17, 32, 0.76), rgba(11, 17, 32, 0.86)), url('../assets/images/sim-stage1.jpg?v=6');
 }
-html[data-mode="dark"] .main-wrapper[data-view="exams"] {
+html[data-mode="dark"] .main-wrapper[data-view="exams"],
+html[data-mode="dark"] .main-wrapper[data-view="tutor"] {
   background-image: linear-gradient(180deg, rgba(11, 17, 32, 0.76), rgba(11, 17, 32, 0.86)), url('../assets/images/bg-exams-3d.jpg?v=6');
 }
 html[data-mode="dark"] .main-wrapper[data-view="analytics"] {
@@ -1664,8 +1666,8 @@ html[data-mode="dark"] .main-wrapper[data-view="analytics"] {
   .mobile-only {
     display: inline-flex;
   }
-  .grid-2, .grid-3, .match-board {
-    grid-template-columns: 1fr;
+  .grid-2, .grid-3, .match-board, .tutor-config-grid {
+    grid-template-columns: 1fr !important;
   }
   .connect-container {
     grid-template-columns: 1fr 70px 1fr;

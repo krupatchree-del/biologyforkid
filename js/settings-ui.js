@@ -34,6 +34,7 @@ window.BioSettings = (function () {
         exercises: 'แบบฝึกหัด 5 รูปแบบ',
         worksheets: 'ใบงานออนไลน์',
         exams: 'คลังข้อสอบ 4 ระดับ',
+        tutor: 'AI Tutor (ถามทุกเรื่อง)',
         analytics: 'พัฒนาการและสถิติ'
       },
       views: {
@@ -45,6 +46,7 @@ window.BioSettings = (function () {
         exercises: { title: 'ศูนย์แบบฝึกหัด 5 รูปแบบ', subtitle: 'ฝึกฝนด้วยแฟลชการ์ด เลือกตอบ จับคู่การ์ด โยงเส้น และชี้ตำแหน่งอวัยวะ' },
         worksheets: { title: 'ใบงานออนไลน์แบบตรวจอัตโนมัติ', subtitle: 'ใบงานทบทวน 4 ชุด พร้อมตรวจให้คะแนนทันทีและพิมพ์เก็บไว้อ่านได้' },
         exams: { title: 'คลังข้อสอบ 4 ระดับ (ง่าย → A-Level)', subtitle: 'วัดระดับความเข้าใจจากพื้นฐานสู่โจทย์วิเคราะห์การทดลองระดับสอบเข้ามหาวิทยาลัย' },
+        tutor: { title: 'AI Tutor ส่วนตัว (Google Gemini รุ่นฟรีล่าสุด)', subtitle: 'ห้องติวอัจฉริยะถาม-ตอบได้ครบทุกวิชา ทุกเรื่อง พร้อมบันทึกประวัติลง Google Sheet อัตโนมัติ' },
         analytics: { title: 'รายงานพัฒนาการและประวัติคะแนน', subtitle: 'บันทึกผลการทำแบบฝึก ใบงาน และข้อสอบทุกครั้งเพื่อติดตามการเติบโต' }
       },
       qrTitle: 'สแกน QR Code เพื่อเปิดเรียนบนมือถือ/แท็บเล็ต',
@@ -74,6 +76,7 @@ window.BioSettings = (function () {
         exercises: '5 Interactive Exercises',
         worksheets: 'Online Worksheets',
         exams: '4-Tier Exam Center',
+        tutor: 'AI Tutor (All Topics)',
         analytics: 'Progress & Analytics'
       },
       views: {
@@ -85,6 +88,7 @@ window.BioSettings = (function () {
         exercises: { title: '5 Interactive Exercise Modes', subtitle: 'Practice with 3D flashcards, quick MCQ, card matching, line-connect, and organ labeling' },
         worksheets: { title: 'Auto-Graded Online Worksheets', subtitle: '4 interactive review worksheets with instant grading and print support' },
         exams: { title: '4-Tier Exam Bank (Easy → A-Level)', subtitle: '48 progressive biology questions from fundamentals to university entrance experiments' },
+        tutor: { title: 'Personal AI Tutor (Google Gemini Free Tier)', subtitle: 'Ask anything across all high-school subjects with automatic Q&A logging' },
         analytics: { title: 'Progress History & Mastery Analytics', subtitle: 'Every exercise, worksheet, and exam attempt logged automatically' }
       },
       qrTitle: 'Scan QR Code to Open on Phone / Tablet',
