@@ -27,6 +27,7 @@ window.BioSettings = (function () {
       brandSub: 'ระบบย่อยอาหารของมนุษย์',
       nav: {
         dashboard: 'ภาพรวมแดชบอร์ด',
+        howto: 'วิธีใช้งานแดชบอร์ด',
         guide: 'คู่มือเตรียมสอบ & แผนอ่าน',
         lessons: 'บทเรียน & แผนภาพ',
         simulator: 'จำลองการย่อย 7 ด่าน',
@@ -37,6 +38,7 @@ window.BioSettings = (function () {
       },
       views: {
         dashboard: { title: 'ภาพรวมแดชบอร์ดการเรียนรู้', subtitle: 'ติดตามพัฒนาการ ความเชี่ยวชาญ และแผนการฝึกฝนเรื่องระบบย่อยอาหาร' },
+        howto: { title: 'วิธีเข้าใช้งานแดชบอร์ด (Start Here)', subtitle: 'แผนภาพลำดับขั้นตอน 1 → 6 และเอกสารคู่มือเริ่มต้นใช้งานสำหรับนักเรียน' },
         guide: { title: 'คู่มือเตรียมสอบ & แผนการอ่านหนังสือ 7 วัน', subtitle: 'สรุปเนื้อหาภาพประกอบ 10 ประเด็นออกสอบบ่อย และคลังข้อสอบครบ 48 ข้อ (พิมพ์เป็น PDF ได้)' },
         lessons: { title: 'บทเรียน & แผนภาพกายวิภาค', subtitle: 'เนื้อหาชีววิทยา ม.ปลาย ครบ 6 บท พร้อมแผนภาพอวัยวะแบบโต้ตอบและตารางเอนไซม์' },
         simulator: { title: 'จำลองเส้นทางเดินอาหาร 7 ด่าน (ปาก → ทวารหนัก)', subtitle: 'ภาพ 3 มิติเคลื่อนไหวพร้อมเสียงบรรยายไทยและดนตรีคลอจังหวะสนุก' },
@@ -65,6 +67,7 @@ window.BioSettings = (function () {
       brandSub: 'Human Digestive System',
       nav: {
         dashboard: 'Dashboard Overview',
+        howto: 'How to Use (Start Here)',
         guide: 'Exam Guide & 7-Day Plan',
         lessons: 'Lessons & Visual Atlas',
         simulator: '7-Stage 3D Simulator',
@@ -75,6 +78,7 @@ window.BioSettings = (function () {
       },
       views: {
         dashboard: { title: 'Learning Dashboard Overview', subtitle: 'Track mastery, score growth, and your personalized digestive system study plan' },
+        howto: { title: 'How to Use This Dashboard (Start Here)', subtitle: 'Visual 6-step learning flowchart and printable student quick-start guide' },
         guide: { title: 'Exam Prep Handbook & 7-Day Study Plan', subtitle: 'Illustrated summaries, top 10 exam traps, and full 48-question bank (PDF printable)' },
         lessons: { title: 'Lessons & Interactive Anatomy Atlas', subtitle: '6 high-school biology chapters, interactive organ explorer, and complete enzyme chart' },
         simulator: { title: '7-Stage 3D Digestive Journey (Mouth → Anus)', subtitle: 'Animated 3D medical CGI with lively narration, music, and live pH meter' },

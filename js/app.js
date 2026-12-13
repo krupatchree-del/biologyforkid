@@ -73,6 +73,10 @@
       title: 'ภาพรวมแดชบอร์ดการเรียนรู้',
       subtitle: 'ติดตามพัฒนาการ ความเชี่ยวชาญ และแผนการฝึกฝนเรื่องระบบย่อยอาหาร'
     },
+    howto: {
+      title: 'วิธีเข้าใช้งานแดชบอร์ด (Start Here)',
+      subtitle: 'แผนภาพลำดับขั้นตอน 1 → 6 และเอกสารคู่มือเริ่มต้นใช้งานสำหรับนักเรียน'
+    },
     guide: {
       title: 'คู่มือเตรียมสอบ & แผนการอ่านหนังสือ 7 วัน',
       subtitle: 'สรุปเนื้อหาภาพประกอบ 10 ประเด็นออกสอบบ่อย และคลังข้อสอบครบ 48 ข้อ (พิมพ์เป็น PDF ได้)'
@@ -149,6 +153,7 @@
   }
 
   const VIEW_BANNERS = {
+    howto: 'assets/images/hero-digestive-3d.jpg?v=7',
     guide: 'assets/images/sim-stage2.jpg?v=6',
     lessons: 'assets/images/sim-stage4.jpg?v=6',
     simulator: 'assets/images/sim-stage3.jpg?v=6',
@@ -304,7 +309,8 @@
           <h2>สวัสดี ${escapeHtml(s.studentName)}! พร้อมพิชิตระบบย่อยอาหารหรือยัง?</h2>
           <p>เรียนรู้ทีละขั้นจากบทเรียนภาพประกอบสวยงาม ฝึกฝนด้วยเกมจับคู่ โยงเส้น การ์ดคำศัพท์ ใบงานออนไลน์ และตะลุยข้อสอบ 4 ระดับสู่ A-Level</p>
           <div class="hero-actions">
-            <button class="btn hero-btn-white" id="heroGuideBtn">📘 คู่มือเตรียมสอบ &amp; แผนอ่าน 7 วัน</button>
+            <button class="btn hero-btn-white" id="heroHowtoBtn">🧭 วิธีใช้งานเริ่มต้น (เริ่มที่นี่)</button>
+            <button class="btn hero-btn-ghost" id="heroGuideBtn">📘 คู่มือเตรียมสอบ &amp; แผนอ่าน 7 วัน</button>
             <button class="btn hero-btn-ghost" id="heroStudyBtn">📖 เรียนบทที่ ${nextLesson.number}</button>
             <button class="btn hero-btn-ghost" id="heroSimBtn">🎬 จำลองการย่อย 7 ด่าน</button>
             <button class="btn hero-btn-ghost" id="heroExamBtn">🎯 ทำข้อสอบ</button>
@@ -444,6 +450,7 @@
       </div>
     `;
 
+    document.getElementById('heroHowtoBtn').onclick = () => navigate('howto');
     document.getElementById('heroGuideBtn').onclick = () => navigate('guide');
     document.getElementById('dashOpenGuideBtn').onclick = () => navigate('guide');
     document.getElementById('heroStudyBtn').onclick = () => {
@@ -1976,6 +1983,7 @@
   function render() {
     updateChrome();
     if (ui.view === 'dashboard') renderDashboard();
+    else if (ui.view === 'howto' && window.BioHowtoGuide) window.BioHowtoGuide.renderInto(mainEl, navigate, openProfileModal);
     else if (ui.view === 'guide' && window.BioExamGuide) window.BioExamGuide.renderInto(mainEl, navigate);
     else if (ui.view === 'lessons') renderLessons();
     else if (ui.view === 'simulator' && window.BioSimulator) window.BioSimulator.renderInto(mainEl);
