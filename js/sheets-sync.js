@@ -7,6 +7,7 @@ window.BioSheetsSync = (function () {
   const SHEET_ID = '12ko4qBHb9P8DlNPIDng6ErUYwnSZV0W17SzIDa67BFA';
   const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
   const ENDPOINT_KEY = 'biodigest_gsheet_webapp_url_v1';
+  const DEFAULT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxJ2vR_Cyha22ZIqVVM4kI50WwUwOpRbezt9kSXLR0iNgyNcAyilQ6yLkF4aWpuW5nF/exec';
 
   const APPS_SCRIPT_CODE = `const SPREADSHEET_ID = '${SHEET_ID}';
 
@@ -63,9 +64,9 @@ function doPost(e) {
 
   function getEndpoint() {
     try {
-      return (localStorage.getItem(ENDPOINT_KEY) || '').trim();
+      return (localStorage.getItem(ENDPOINT_KEY) || DEFAULT_ENDPOINT).trim();
     } catch (e) {
-      return '';
+      return DEFAULT_ENDPOINT;
     }
   }
 
