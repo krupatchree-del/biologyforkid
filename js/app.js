@@ -291,9 +291,6 @@
             <button class="btn hero-btn-ghost" id="heroExamBtn">🎯 ทำข้อสอบ</button>
           </div>
         </div>
-        <div class="hero-visual">
-          <img src="assets/images/digestive-overview.jpg" alt="ภาพระบบย่อยอาหารของมนุษย์" />
-        </div>
       </section>
 
       <div class="grid-4" style="margin-bottom:20px;">

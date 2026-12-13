@@ -650,11 +650,12 @@ h1, h2, h3, h4, h5, button, .nav-label, .badge, .stat-value {
 /* ---------- Hero Banner ---------- */
 .hero-banner {
   background:
-    linear-gradient(125deg, rgba(10, 68, 64, 0.80) 0%, rgba(15, 118, 110, 0.58) 52%, rgba(13, 148, 136, 0.42) 100%),
-    url('../assets/images/hero-digestive-3d.jpg') center/cover no-repeat;
+    linear-gradient(90deg, rgba(7, 46, 52, 0.74) 0%, rgba(7, 46, 52, 0.38) 54%, rgba(7, 46, 52, 0.05) 100%),
+    url('../assets/images/hero-digestive-3d.jpg?v=5') right center / cover no-repeat;
   color: #fff;
   border-radius: var(--radius-lg);
-  padding: 28px 30px;
+  padding: 32px 34px;
+  min-height: 230px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -663,7 +664,7 @@ h1, h2, h3, h4, h5, button, .nav-label, .badge, .stat-value {
   box-shadow: 0 14px 32px rgba(15, 118, 110, 0.28);
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .hero-content {
@@ -1582,6 +1583,8 @@ h1, h2, h3, h4, h5, button, .nav-label, .badge, .stat-value {
   .hero-banner {
     flex-direction: column;
     text-align: center;
+    background-position: 78% center;
+    padding: 26px 20px;
   }
   .hero-actions {
     justify-content: center;
