@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Season Quest: การผจญภัยคำศัพท์และไวยากรณ์ 4 ฤดู (Unit 6)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;700;800;900&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', 'Noto Sans Thai', 'Sarabun', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #bae6fd 0%, #e0f2fe 35%, #fef3c7 75%, #fde68a 100%);
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+    @keyframes floatCloud { 0% { transform: translateX(-10px); } 50% { transform: translateX(14px); } 100% { transform: translateX(-10px); } }
+    @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 75% { transform: scale(1.03); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7), 0 8px 20px rgba(0,0,0,0.16); }
+      50% { box-shadow: 0 0 0 11px rgba(251, 191, 36, 0), 0 10px 25px rgba(0,0,0,0.2); }
+    }
+    @keyframes floatScore { 0% { transform: translateY(0) scale(0.85); opacity: 1; } 100% { transform: translateY(-54px) scale(1.2); opacity: 0; } }
+    @keyframes sparkleSpin { 0%, 100% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(15deg) scale(1.15); } }
+    @keyframes bossHit {
+      0%, 100% { filter: brightness(1); transform: translateX(0); }
+      25% { filter: brightness(1.8) saturate(2); transform: translateX(10px) rotate(4deg); }
+      75% { filter: brightness(1.4); transform: translateX(-10px) rotate(-4deg); }
+    }
+
+    .anim-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    .anim-cloud { animation: floatCloud 7s ease-in-out infinite; }
+    .anim-pop { animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-shake { animation: shake 0.4s ease-in-out; }
+    .anim-pulse-node { animation: pulseGlow 2.2s infinite; }
+    .anim-boss-hit { animation: bossHit 0.45s ease-in-out; }
+    .anim-sparkle { animation: sparkleSpin 2.5s ease-in-out infinite; }
+
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.22);
+    }
+    .btn-3d:hover { filter: brightness(1.04); transform: translateY(-1px); }
+    .btn-3d:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(15, 23, 42, 0.22); }
+
+    .adventure-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 3px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.11), inset 0 2px 0 rgba(255,255,255,0.85);
+    }
+
+    /* Flip card for Stage 2 */
+    .flip-card { perspective: 900px; }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner,
+    .flip-card.matched .flip-inner { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      text-align: center;
+    }
+    .flip-back { transform: rotateY(180deg); }
+
+    /* Bubble arena for Stage 4 */
+    .bubble-item {
+      position: absolute;
+      border-radius: 9999px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s ease;
+      box-shadow: inset -6px -8px 16px rgba(255,255,255,0.45), inset 4px 4px 12px rgba(255,255,255,0.7), 0 8px 18px rgba(14, 116, 144, 0.25);
+    }
+    .bubble-item:hover { transform: scale(1.07); }
+
+    #fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+    .floating-text {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      font-weight: 900;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.25);
+      animation: floatScore 0.9s ease-out forwards;
+    }
+    .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.35); border-radius: 99px; }
+  </style>
+</head>
+<body class="text-slate-800 select-none">
+  <canvas id="fxCanvas"></canvas>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-sky-600 via-indigo-600 to-violet-600 text-white shadow-lg border-b-4 border-amber-300">
+    <div class="max-w-5xl mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand + Cute Explorer Cat Mascot -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goToMap()">
+        <div class="w-11 h-11 rounded-2xl bg-amber-300 border-2 border-white shadow-md flex items-center justify-center shrink-0 anim-float">
+          <svg viewBox="0 0 64 64" class="w-10 h-10" aria-hidden="true">
+            <ellipse cx="32" cy="18" rx="22" ry="7" fill="#d97706" stroke="#78350f" stroke-width="2.5"/>
+            <path d="M18 18 Q32 4 46 18 Z" fill="#f59e0b" stroke="#78350f" stroke-width="2.5"/>
+            <rect x="20" y="14" width="24" height="4" rx="2" fill="#ef4444"/>
+            <polygon points="15,24 22,16 26,26" fill="#fb923c" stroke="#7c2d12" stroke-width="2"/>
+            <polygon points="49,24 42,16 38,26" fill="#fb923c" stroke="#7c2d12" stroke-width="2"/>
+            <circle cx="32" cy="39" r="18" fill="#fdba74" stroke="#7c2d12" stroke-width="2.5"/>
+            <ellipse cx="32" cy="45" rx="11" ry="8" fill="#fff7ed"/>
+            <circle cx="25" cy="36" r="3" fill="#1e293b"/>
+            <circle cx="39" cy="36" r="3" fill="#1e293b"/>
+            <circle cx="26" cy="35" r="1" fill="#ffffff"/>
+            <circle cx="40" cy="35" r="1" fill="#ffffff"/>
+            <polygon points="30,41 34,41 32,44" fill="#fb7185"/>
+            <path d="M28 46 Q32 50 36 46" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="20" cy="42" r="2.8" fill="#fda4af" opacity="0.7"/>
+            <circle cx="44" cy="42" r="2.8" fill="#fda4af" opacity="0.7"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="font-black text-base sm:text-lg tracking-tight flex items-center gap-1.5">
+            <span>Season Quest</span>
+            <span class="hidden sm:inline-block text-xs bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full font-extrabold">Unit 6</span>
+          </div>
+          <div class="text-xs text-sky-100 font-medium">คำศัพท์ + ไวยากรณ์ • ประเมินผลตามรูบริค</div>
+        </div>
+      </div>
+
+      <!-- Stats & Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+        <div class="flex items-center gap-1 bg-white/15 px-2.5 py-1 rounded-full border border-white/25 text-xs sm:text-sm font-bold" title="ดาวที่สะสมได้">
+          <span>⭐</span><span id="hudStars">0</span><span class="text-sky-200">/30</span>
+        </div>
+        <div class="flex items-center gap-1 bg-white/15 px-2.5 py-1 rounded-full border border-white/25 text-xs sm:text-sm font-bold" title="อัญมณี">
+          <span>💎</span><span id="hudGems">0</span>
+        </div>
+        <button onclick="openAnalyticsReport()" class="btn-3d bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-extrabold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl flex items-center gap-1">
+          <span>📊</span><span class="hidden sm:inline">วิเคราะห์ผู้เรียน</span>
+        </button>
+        <button onclick="openCodex()" class="btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl flex items-center gap-1">
+          <span>📖</span><span class="hidden sm:inline">คำศัพท์ & ไวยากรณ์</span>
+        </button>
+        <button id="btnBgm" onclick="toggleBgm()" class="btn-3d bg-white/20 hover:bg-white/30 text-white font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl" title="เปิด/ปิดเพลงผจญภัย">🎵</button>
+        <button id="btnSfx" onclick="toggleSfx()" class="btn-3d bg-white/20 hover:bg-white/30 text-white font-bold text-xs sm:text-sm px-2.5 py-1.5 rounded-xl" title="เปิด/ปิดเสียงเอฟเฟกต์">🔊</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP CONTAINER -->
+  <main id="appRoot" class="max-w-5xl mx-auto px-3 py-4 pb-12"></main>
+
+  <!-- MODAL OVERLAY -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-3 overflow-y-auto">
+    <div id="modalBox" class="w-full max-w-3xl bg-white rounded-3xl border-4 border-amber-300 shadow-2xl overflow-hidden anim-pop my-auto"></div>
+  </div>
+
+<script>
+/* =========================================================================
+   1. RUBRIC & 4 LEARNING DOMAINS MODEL (เกณฑ์การผ่านตามรูบริค & 4 ด้าน)
+   ========================================================================= */
+const RUBRIC_LEVELS = [
+  {
+    level: 4,
+    label: 'ดีเยี่ยม (Excellent)',
+    short: 'ดีเยี่ยม',
+    minPct: 85,
+    stars: 3,
+    passed: true,
+    badge: 'bg-emerald-100 text-emerald-900 border-emerald-400',
+    bar: 'from-emerald-400 to-teal-500',
+    icon: '🏆',
+    vocabDesc: 'จดจำและใช้คำศัพท์ได้แม่นยำเกือบทั้งหมด (85–100%) เข้าใจความหมายและฤดูกาลชัดเจน',
+    grammarDesc: 'เลือกและใช้โครงสร้าง Present/Past/Future ได้ถูกต้องคล่องแคล่ว แทบไม่ผิดพลาด'
+  },
+  {
+    level: 3,
+    label: 'ดี (Good)',
+    short: 'ดี',
+    minPct: 70,
+    stars: 2,
+    passed: true,
+    badge: 'bg-sky-100 text-sky-900 border-sky-400',
+    bar: 'from-sky-400 to-indigo-500',
+    icon: '🌟',
+    vocabDesc: 'เข้าใจคำศัพท์ส่วนใหญ่ได้ถูกต้อง (70–84%) อาจสับสนคำที่คล้ายกันเล็กน้อย',
+    grammarDesc: 'ใช้โครงสร้างประโยคหลักได้ถูกต้อง มีข้อผิดพลาดเล็กน้อยในบางรูปกริยา'
+  },
+  {
+    level: 2,
+    label: 'พอใช้ / ผ่านเกณฑ์ขั้นต่ำ (Pass)',
+    short: 'ผ่านเกณฑ์',
+    minPct: 60,
+    stars: 1,
+    passed: true,
+    badge: 'bg-amber-100 text-amber-900 border-amber-400',
+    bar: 'from-amber-400 to-orange-500',
+    icon: '✅',
+    vocabDesc: 'รู้คำศัพท์พื้นฐานได้เกินครึ่ง (60–69%) ควรทบทวนคำศัพท์ที่ยังจำสับสน',
+    grammarDesc: 'พอจับหลักไวยากรณ์ได้ แต่ยังสับสนกริยาช่อง 2 (Past) หรือการใช้ will probably'
+  },
+  {
+    level: 1,
+    label: 'ควรพัฒนาเพิ่มเติม (Needs Improvement)',
+    short: 'ควรพัฒนา',
+    minPct: 0,
+    stars: 0,
+    passed: false,
+    badge: 'bg-rose-100 text-rose-900 border-rose-400',
+    bar: 'from-rose-400 to-red-500',
+    icon: '🔄',
+    vocabDesc: 'ยังจำคำศัพท์ได้น้อย (< 60%) แนะนำเปิดสมุดคำศัพท์ฟังเสียงและลองเล่นทวนซ้ำ',
+    grammarDesc: 'ยังไม่เข้าใจโครงสร้างประโยคหลัก แนะนำอ่านการ์ดไวยากรณ์ก่อนเริ่มด่านอีกครั้ง'
+  }
+];
+
+function getRubricForPct(pct) {
+  for (const r of RUBRIC_LEVELS) {
+    if (pct >= r.minPct) return r;
+  }
+  return RUBRIC_LEVELS[RUBRIC_LEVELS.length - 1];
+}
+
+const LEARNING_DOMAINS = {
+  vocab_season: {
+    id: 'vocab_season',
+    name: 'คำศัพท์ 4 ฤดูและกิจกรรมตามฤดูกาล',
+    short: 'คำศัพท์ 4 ฤดู',
+    icon: '❄️🌸',
+    color: 'from-sky-400 to-blue-500',
+    stages: [1, 2, 3, 9, 10],
+    studyTip: 'ทบทวนคู่ ฤดูกาล–กิจกรรม (เช่น winter→skiing/ice skating, spring→planting flowers/flying kites, summer→beach/waterskiing, fall→camping/picking apples) และฟังเสียงอ่านซ้ำ'
+  },
+  vocab_adv: {
+    id: 'vocab_adv',
+    name: 'คำศัพท์กิจกรรมอดีต & ผจญภัยวันหยุด',
+    short: 'คำศัพท์อดีต & เที่ยว',
+    icon: '🎒🏄',
+    color: 'from-teal-400 to-emerald-500',
+    stages: [4, 5, 6, 7, 9, 10],
+    studyTip: 'ฝึกแยกความหมายกลุ่มอดีต (raked leaves, built a sandcastle, had a snowball fight) และกลุ่มวันหยุด (go trekking, go rafting, go scuba diving, go horseback riding)'
+  },
+  gram_present: {
+    id: 'gram_present',
+    name: 'ไวยากรณ์การบอกความชอบและเหตุผล (Present)',
+    short: 'ไวยากรณ์ความชอบ/เหตุผล',
+    icon: '💬✨',
+    color: 'from-amber-400 to-orange-500',
+    stages: [1, 2, 3, 8, 9, 10],
+    studyTip: 'จำโครงสร้างหลัก: "Why do you like/hate ___? → Because I like + V-ing" และ "Let’s go + V-ing + this [season]!" รวมถึงการใช้ "at all" กับประโยคปฏิเสธ'
+  },
+  gram_tense: {
+    id: 'gram_tense',
+    name: 'ไวยากรณ์อดีต (Past V2) และอนาคต (will probably)',
+    short: 'ไวยากรณ์อดีต & อนาคต',
+    icon: '⏳🚀',
+    color: 'from-violet-500 to-purple-600',
+    stages: [4, 5, 6, 7, 8, 9, 10],
+    studyTip: 'สังเกตคำบอกเวลา: last weekend/summer ใช้ "did + V1" ในคำถาม และ "V2" (went/had/built/raked/picked) ในคำตอบ ส่วน next summer/tomorrow ใช้ "will probably + V1" (ห้ามเติม -ed หรือเปลี่ยนเป็น went!)'
+  }
+};
+
+/* =========================================================================
+   2. VOCABULARY MASTER DATABASE — Unit 6: Fun in the Seasons (Pages 48-53)
+   ========================================================================= */
+const VOCAB = [
+  // Group A: 4 Seasons (Pages 48-49)
+  { id: 'winter', en: 'winter', th: 'ฤดูหนาว', icon: '❄️', group: 'seasons', domain: 'vocab_season', season: 'winter', hint: 'อากาศหนาวเย็น มีหิมะตก (cold)', example: 'I love winter because I like skiing.' },
+  { id: 'spring', en: 'spring', th: 'ฤดูใบไม้ผลิ', icon: '🌸', group: 'seasons', domain: 'vocab_season', season: 'spring', hint: 'ดอกไม้ผลิบาน ลมพัดสบาย', example: 'I like spring because I like planting flowers.' },
+  { id: 'summer', en: 'summer', th: 'ฤดูร้อน', icon: '☀️', group: 'seasons', domain: 'vocab_season', season: 'summer', hint: 'อากาศร้อนและปิดเทอม (hot, no school)', example: 'Summer is my favorite season.' },
+  { id: 'fall',   en: 'fall',   th: 'ฤดูใบไม้ร่วง', icon: '🍂', group: 'seasons', domain: 'vocab_season', season: 'fall', hint: 'ใบไม้เปลี่ยนสีและร่วงหล่น', example: 'I like fall because I like picking apples.' },
+
+  // Group B: Seasonal Activities -ing (Page 49)
+  { id: 'ice_skating',      en: 'ice skating',      th: 'เล่นสเก็ตน้ำแข็ง', icon: '⛸️', group: 'seasonal', domain: 'vocab_season', season: 'winter', hint: 'ใส่รองเท้าใบมีดไถลบนลานน้ำแข็ง', example: 'I like winter because I like ice skating.' },
+  { id: 'skiing',           en: 'skiing',           th: 'เล่นสกี', icon: '⛷️', group: 'seasonal', domain: 'vocab_season', season: 'winter', hint: 'ไถลลงจากภูเขาหิมะด้วยแผ่นสกี', example: 'I like winter because I like skiing.' },
+  { id: 'planting_flowers', en: 'planting flowers', th: 'ปลูกดอกไม้', icon: '🌷', group: 'seasonal', domain: 'vocab_season', season: 'spring', hint: 'ขุดดินปลูกต้นไม้ดอกไม้ในสวน', example: 'I like spring because I like planting flowers.' },
+  { id: 'flying_kites',     en: 'flying kites',     th: 'เล่นว่าว', icon: '🪁', group: 'seasonal', domain: 'vocab_season', season: 'spring', hint: 'ชักสายป่านให้ว่าวลอยบนท้องฟ้า', example: 'I like spring because I like flying kites.' },
+  { id: 'going_beach',      en: 'going to the beach', th: 'ไปทะเล / ชายหาด', icon: '🏖️', group: 'seasonal', domain: 'vocab_season', season: 'summer', hint: 'ไปเดินเล่นริมทะเลและหาดทราย', example: 'I like summer because I like going to the beach.' },
+  { id: 'waterskiing',      en: 'waterskiing',      th: 'เล่นสกีน้ำ', icon: '🚤', group: 'seasonal', domain: 'vocab_season', season: 'summer', hint: 'จับเชือกให้เรือลากเล่นสกีบนผิวน้ำ', example: 'Let’s go waterskiing this summer!' },
+  { id: 'camping',          en: 'camping',          th: 'ตั้งแคมป์', icon: '⛺', group: 'seasonal', domain: 'vocab_season', season: 'fall', hint: 'กางเต็นท์นอนกลางธรรมชาติ', example: 'I like fall because I like camping.' },
+  { id: 'picking_apples',   en: 'picking apples',   th: 'เก็บแอปเปิล', icon: '🍎', group: 'seasonal', domain: 'vocab_season', season: 'fall', hint: 'เด็ดผลแอปเปิลสีแดงสดจากต้นใส่ตะกร้า', example: 'I like fall because I like picking apples.' },
+
+  // Group C: Past-Tense Weekend Activities (Pages 50-51)
+  { id: 'went_backpacking', en: 'went backpacking',     base: 'go backpacking',     th: 'ไปเดินป่าแบกเป้', icon: '🎒', group: 'past', domain: 'vocab_adv', season: 'fall', hint: 'สะพายเป้ใบใหญ่เดินเที่ยวภูเขา (อดีตของ go backpacking)', example: 'He went backpacking last weekend.' },
+  { id: 'raked_leaves',     en: 'raked leaves',         base: 'rake leaves',        th: 'กวาดใบไม้', icon: '🧹', group: 'past', domain: 'vocab_adv', season: 'fall', hint: 'ใช้คราดกวาดกองใบไม้ร่วง (อดีตของ rake leaves)', example: 'Jenny raked leaves last weekend.' },
+  { id: 'went_sledding',    en: 'went sledding',        base: 'go sledding',        th: 'เล่นเลื่อนหิมะ', icon: '🛷', group: 'past', domain: 'vocab_adv', season: 'winter', hint: 'นั่งบนเลื่อนไถลลงเนินหิมะ (อดีตของ go sledding)', example: 'She went sledding last winter.' },
+  { id: 'had_snowball',     en: 'had a snowball fight', base: 'have a snowball fight', th: 'เล่นปาหิมะ', icon: '⛄', group: 'past', domain: 'vocab_adv', season: 'winter', hint: 'ปั้นก้อนหิมะโยนเล่นกับเพื่อน (อดีตของ have a snowball fight)', example: 'They had a snowball fight.' },
+  { id: 'had_picnic',       en: 'had a picnic',         base: 'have a picnic',      th: 'ไปปิกนิก', icon: '🧺', group: 'past', domain: 'vocab_adv', season: 'spring', hint: 'ปูเสื่อทานอาหารว่างในสวน (อดีตของ have a picnic)', example: 'Scott had a picnic last weekend.' },
+  { id: 'picked_flowers',   en: 'picked flowers',       base: 'pick flowers',       th: 'เก็บดอกไม้', icon: '💐', group: 'past', domain: 'vocab_adv', season: 'spring', hint: 'เด็ดดอกไม้สวยๆ ในทุ่ง (อดีตของ pick flowers)', example: 'She picked flowers last weekend.' },
+  { id: 'went_swimming',    en: 'went swimming',        base: 'go swimming',        th: 'ไปว่ายน้ำ', icon: '🏊', group: 'past', domain: 'vocab_adv', season: 'summer', hint: 'ว่ายน้ำคลายร้อน (อดีตของ go swimming)', example: 'He went swimming last weekend.' },
+  { id: 'built_sandcastle', en: 'built a sandcastle',   base: 'build a sandcastle', th: 'ก่อปราสาททราย', icon: '🏰', group: 'past', domain: 'vocab_adv', season: 'summer', hint: 'ตักทรายสร้างปราสาทริมทะเล (อดีตของ build a sandcastle)', example: 'I built a sandcastle last weekend.' },
+
+  // Group D: Vacation / Adventure Activities (Pages 52-53)
+  { id: 'go_trekking',     en: 'go trekking',           past: 'went trekking',           th: 'ไปเดินป่า (เทร็กกิ้ง)', icon: '🥾', group: 'vacation', domain: 'vocab_adv', season: 'fall', hint: 'เดินเท้าระยะไกลตามเส้นทางธรรมชาติและภูเขา', example: 'They’ll probably go trekking next fall.' },
+  { id: 'go_water_park',   en: 'go to a water park',    past: 'went to a water park',    th: 'ไปสวนน้ำ', icon: '🎢', group: 'vacation', domain: 'vocab_adv', season: 'summer', hint: 'เล่นสไลเดอร์น้ำและสระคลื่น', example: 'He went to a water park last summer.' },
+  { id: 'go_rafting',      en: 'go rafting',            past: 'went rafting',            th: 'ไปล่องแก่ง', icon: '🛶', group: 'vacation', domain: 'vocab_adv', season: 'spring', hint: 'พายเรือยางล่องไปตามสายน้ำเชี่ยว', example: 'She’ll probably go rafting next spring.' },
+  { id: 'go_baseball',     en: 'go to a baseball game', past: 'went to a baseball game', th: 'ไปดูแข่งเบสบอล', icon: '⚾', group: 'vacation', domain: 'vocab_adv', season: 'spring', hint: 'ไปเชียร์กีฬาเบสบอลที่สนาม', example: 'She went to a baseball game last spring.' },
+  { id: 'go_scuba',        en: 'go scuba diving',       past: 'went scuba diving',       th: 'ไปดำน้ำลึก', icon: '🤿', group: 'vacation', domain: 'vocab_adv', season: 'summer', hint: 'ใส่หน้ากากและถังอากาศดำน้ำดูปะการัง', example: 'Scott will probably go scuba diving.' },
+  { id: 'go_surfing',      en: 'go surfing',            past: 'went surfing',            th: 'ไปเล่นเซิร์ฟ / โต้คลื่น', icon: '🏄', group: 'vacation', domain: 'vocab_adv', season: 'summer', hint: 'ยืนบนกระดานโต้คลื่นทะเล', example: 'Andy will probably go surfing.' },
+  { id: 'go_snowboarding', en: 'go snowboarding',       past: 'went snowboarding',       th: 'ไปเล่นสโนว์บอร์ด', icon: '🏂', group: 'vacation', domain: 'vocab_adv', season: 'winter', hint: 'ยืนบนกระดานแผ่นเดียวไถลลงลานหิมะ', example: 'Jenny will probably go snowboarding.' },
+  { id: 'go_horseback',    en: 'go horseback riding',   past: 'went horseback riding',   th: 'ไปขี่ม้า', icon: '🐴', group: 'vacation', domain: 'vocab_adv', season: 'fall', hint: 'ขึ้นขี่บนหลังม้าชมวิวธรรมชาติ', example: 'Kate will probably go horseback riding.' },
+];
+
+const VOCAB_BY_ID = Object.fromEntries(VOCAB.map(v => [v.id, v]));
+
+const SEASONS_META = {
+  winter: { en: 'winter', th: 'ฤดูหนาว', icon: '❄️', color: 'from-sky-400 to-blue-600' },
+  spring: { en: 'spring', th: 'ฤดูใบไม้ผลิ', icon: '🌸', color: 'from-pink-400 to-emerald-500' },
+  summer: { en: 'summer', th: 'ฤดูร้อน', icon: '☀️', color: 'from-amber-400 to-orange-500' },
+  fall:   { en: 'fall',   th: 'ฤดูใบไม้ร่วง', icon: '🍂', color: 'from-orange-500 to-rose-600' },
+};
+
+/* =========================================================================
+   3. GRAMMAR FOCUS & QUESTIONS FOR ALL 10 STAGES (Unit 6 Pages 48-53)
+   ========================================================================= */
+const STAGE_GRAMMAR = {
+  1: {
+    key: 'g1_why_because',
+    domain: 'gram_present',
+    title: 'การถาม-ตอบเหตุผลที่ชอบฤดูกาล (Why ...? / Because ...)',
+    formula: 'Why do you like [season]? → I like [season] because I like [V-ing].',
+    explain: 'ใช้ Why ถามเหตุผล และตอบขึ้นต้นด้วย Because ตามด้วยเหตุผล เช่น ชอบทำกิจกรรม (I like + คำกริยาเติม -ing)',
+    example: 'Why do you like winter? — I like winter because I like ice skating.',
+    questions: [
+      {
+        prompt: 'A: _____ do you like spring?\nB: Because I like flying kites.',
+        options: ['Why', 'Who', 'Where', 'When'],
+        answer: 'Why',
+        tip: 'คำตอบขึ้นต้นด้วย Because (เพราะว่า) ดังนั้นคำถามต้องใช้ Why (ทำไม) ครับ!'
+      },
+      {
+        prompt: 'I like fall _____ I like picking apples.',
+        options: ['because', 'what', 'did', 'will'],
+        answer: 'because',
+        tip: 'ใช้ because (เพราะว่า) เพื่อเชื่อมบอกเหตุผลว่าทำไมจึงชอบฤดูใบไม้ร่วง'
+      },
+      {
+        prompt: 'I like summer because I like _____.',
+        options: ['going to the beach', 'go to the beach', 'went to the beach', 'goes to the beach'],
+        answer: 'going to the beach',
+        tip: 'หลังคำว่า like เมื่อพูดถึงกิจกรรมในบทนี้ ใช้รูป V-ing (going to the beach)'
+      }
+    ]
+  },
+  2: {
+    key: 'g2_love_hate_at_all',
+    domain: 'gram_present',
+    title: 'บอกความรู้สึก love / hate / don’t like ... at all (หน้า 49)',
+    formula: 'I don’t like [season] at all. / Why do you hate [season]? Because I hate the cold/heat.',
+    explain: 'ใช้ don’t like ... at all แปลว่า "ไม่ชอบเลยสักนิด" และใช้ hate the cold (เกลียดความหนาว) / hate the heat (เกลียดความร้อน)',
+    example: 'Why do you hate summer? — Because I hate the heat.',
+    questions: [
+      {
+        prompt: 'I _____ like winter at all!',
+        options: ['don’t', 'doesn’t', 'am not', 'didn’t'],
+        answer: 'don’t',
+        tip: 'ประธาน I ในประโยคปฏิเสธ Present Simple ใช้ don’t (I don’t like ... at all)'
+      },
+      {
+        prompt: 'A: Why do you hate summer?\nB: Because I hate _____.',
+        options: ['the heat', 'the cold', 'snowball', 'sledding'],
+        answer: 'the heat',
+        tip: 'ฤดูร้อนอากาศร้อน จึงใช้ Because I hate the heat (เพราะฉันเกลียดความร้อน) จากบท Chant หน้า 49'
+      }
+    ]
+  },
+  3: {
+    key: 'g3_lets_favorite',
+    domain: 'gram_present',
+    title: 'การชักชวน (Let’s go + V-ing) และฤดูที่ชอบที่สุด (หน้า 48)',
+    formula: 'What’s your favorite season? / Let’s go [V-ing] this [season]!',
+    explain: 'ใช้ Let’s go + กิจกรรม (-ing) เพื่อชวนเพื่อนไปทำกิจกรรม และใช้ That sounds like fun! เมื่อเห็นด้วยว่าน่าสนุก',
+    example: 'That sounds like fun. Let’s go waterskiing this summer!',
+    questions: [
+      {
+        prompt: 'What’s your _____ season? — Summer!',
+        options: ['favorite', 'because', 'went', 'probably'],
+        answer: 'favorite',
+        tip: 'What’s your favorite season? แปลว่า "ฤดูที่คุณชอบที่สุดคือฤดูอะไร?"'
+      },
+      {
+        prompt: 'That sounds like fun! Let’s _____ waterskiing this summer!',
+        options: ['go', 'went', 'going', 'goes'],
+        answer: 'go',
+        tip: 'หลัง Let’s ต้องตามด้วยกริยาช่อง 1 ไม่ผันเสมอ คือ Let’s go waterskiing!'
+      }
+    ]
+  },
+  4: {
+    key: 'g4_past_question',
+    domain: 'gram_tense',
+    title: 'การถาม-ตอบเรื่องที่ทำในอดีต (What did ... do last weekend?)',
+    formula: 'What did [you/he/she] do last weekend? → [I/He/She] + V2 (รูปอดีต).',
+    explain: 'เมื่อถามถึงอดีต (last weekend) ให้ใช้กริยาช่วย did + do ในคำถาม ส่วนในคำตอบให้เปลี่ยนกริยาเป็นรูปอดีต (V2) เช่น built, went, had',
+    example: 'What did you do last weekend? — I built a sandcastle.',
+    questions: [
+      {
+        prompt: 'What _____ you do last weekend? — I built a sandcastle.',
+        options: ['did', 'do', 'will', 'are'],
+        answer: 'did',
+        tip: 'มีคำว่า last weekend บอกอดีต ประโยคคำถามจึงต้องใช้กริยาช่วย did'
+      },
+      {
+        prompt: 'A: What did he do last weekend?\nB: He _____ a picnic.',
+        options: ['had', 'have', 'has', 'having'],
+        answer: 'had',
+        tip: 'คำตอบเรื่องในอดีตต้องใช้กริยาช่อง 2: have → had (He had a picnic.)'
+      }
+    ]
+  },
+  5: {
+    key: 'g5_reg_irreg',
+    domain: 'gram_tense',
+    title: 'กริยาอดีตแบบเติม -ed (Regular) vs เปลี่ยนรูป (Irregular)',
+    formula: 'Regular: rake→raked, pick→picked | Irregular: go→went, have→had, build→built',
+    explain: 'กริยาปกติเติม -ed ที่ท้ายคำ (raked, picked) ส่วนกริยาไม่ปกติจะเปลี่ยนรูปคำไปเลย (go→went, have→had, build→built)',
+    example: 'Jenny raked leaves. / Andy built a sandcastle.',
+    questions: [
+      {
+        prompt: 'ข้อใดผันเป็นกริยาอดีต (Past Tense) ได้ถูกต้องทั้งหมด?',
+        options: ['go → went, build → built', 'go → goed, build → builded', 'have → haved, rake → raked', 'pick → pocked, go → went'],
+        answer: 'go → went, build → built',
+        tip: 'go และ build เป็นกริยาเปลี่ยนรูป (Irregular) จึงผันเป็น went และ built!'
+      },
+      {
+        prompt: 'Last weekend, Kate _____ backpacking in the mountains.',
+        options: ['went', 'go', 'goes', 'will go'],
+        answer: 'went',
+        tip: 'Last weekend คืออดีต จึงต้องใช้ went (ช่อง 2 ของ go)'
+      }
+    ]
+  },
+  6: {
+    key: 'g6_will_probably',
+    domain: 'gram_tense',
+    title: 'การวางแผนอนาคตด้วย will probably (หน้า 52)',
+    formula: '[Subject] + will probably + V1 (go surfing / go scuba diving ...)',
+    explain: 'ใช้ will probably แปลว่า "อาจจะ / น่าจะ" เพื่อบอกแผนในอนาคต โดยคำกริยาที่ตามหลัง must เป็นรูปปกติ (V1) เช่น go เสมอ ห้ามใช้ went!',
+    example: 'Andy will probably go surfing. / He’ll probably go scuba diving.',
+    questions: [
+      {
+        prompt: 'Scott will probably _____ scuba diving on his next vacation.',
+        options: ['go', 'went', 'going', 'goes'],
+        answer: 'go',
+        tip: 'หลัง will probably ต้องตามด้วยกริยาช่อง 1 (V1) คือ go เสมอครับ!'
+      },
+      {
+        prompt: 'ข้อใดเรียงคำว่า will และ probably ได้ถูกต้อง?',
+        options: ['Kate will probably go horseback riding.', 'Kate probably will go horseback riding.', 'Kate will go probably horseback riding.', 'Kate will probably went horseback riding.'],
+        answer: 'Kate will probably go horseback riding.',
+        tip: 'ลำดับที่ถูกต้องตามบทเรียนหน้า 52 คือ Subject + will + probably + V1!'
+      }
+    ]
+  },
+  7: {
+    key: 'g7_last_vs_next',
+    domain: 'gram_tense',
+    title: 'แยกแยะคำบอกเวลา อดีต (last ...) vs อนาคต (next ... / tomorrow)',
+    formula: 'last summer/winter → did / V2 (went)  |  next summer/tomorrow → will / ’ll probably + V1 (go)',
+    explain: 'ดูคำบอกเวลาท้ายประโยคเป็นกุญแจสำคัญ! ถ้าเห็น last ให้ใช้ Past (did / went) แต่ถ้าเห็น next หรือ tomorrow ให้ใช้ Future (will / ’ll probably go)',
+    example: 'What did he do last summer? He went to a water park. / What will he do next summer? He’ll probably go scuba diving.',
+    questions: [
+      {
+        prompt: 'What _____ she do next spring? — She’ll probably go rafting.',
+        options: ['will', 'did', 'was', 'does'],
+        answer: 'will',
+        tip: 'เห็นคำว่า next spring (ฤดูใบไม้ผลิหน้า = อนาคต) จึงต้องใช้ will!'
+      },
+      {
+        prompt: 'He _____ to a water park last summer.',
+        options: ['went', 'will probably go', 'go', 'going'],
+        answer: 'went',
+        tip: 'เห็นคำว่า last summer (ฤดูร้อนที่แล้ว = อดีต) จึงต้องใช้ went (ช่อง 2)!'
+      },
+      {
+        prompt: 'What will you do _____? — I’ll probably go snowboarding.',
+        options: ['next winter', 'last winter', 'last weekend', 'last month'],
+        answer: 'next winter',
+        tip: 'คำถามใช้ will (อนาคต) จึงต้องคู่กับคำบอกเวลาอนาคตคือ next winter!'
+      }
+    ]
+  },
+  8: {
+    key: 'g8_sentence_order',
+    domain: 'gram_tense',
+    title: 'การเรียงลำดับคำในประโยค Unit 6 (Present / Past / Future)',
+    formula: 'Q: What + did/will + S + do + [time]?  |  A: S + V2 / will probably + V1',
+    explain: 'ฝึกเรียงโครงสร้างประโยคให้ถูกตำแหน่งทั้งคำเชื่อม because, รูปอดีต last weekend และรูปอนาคต will probably',
+    example: 'He’ll probably go scuba diving next summer.',
+    questions: [
+      {
+        prompt: 'เลือกประโยคคำถามเกี่ยวกับอดีตที่เรียงคำถูกต้อง:',
+        options: ['What did he do last winter?', 'What he did do last winter?', 'What did do he last winter?', 'What will he did last winter?'],
+        answer: 'What did he do last winter?',
+        tip: 'โครงสร้างคำถามอดีตที่ถูกต้องคือ What + did + ประธาน (he) + do + เวลา!'
+      },
+      {
+        prompt: 'คำย่อ “He’ll probably go surfing.” ย่อมาจากข้อใด?',
+        options: ['He will probably go surfing.', 'He did probably go surfing.', 'He is probably go surfing.', 'He like probably go surfing.'],
+        answer: 'He will probably go surfing.',
+        tip: 'He’ll ย่อมาจาก He will (ใช้กับอนาคต) จากบทเรียนหน้า 53 ครับ!'
+      }
+    ]
+  },
+  9: {
+    key: 'g9_error_spotting',
+    domain: 'gram_tense',
+    title: 'จับผิดไวยากรณ์ Unit 6 (Grammar Detective)',
+    formula: 'เช็ก 3 จุดพลาดบ่อย: like + V-ing | last + V2 | will probably + V1',
+    explain: 'ก่อนตอบให้สังเกต 3 จุดสำคัญ: หลัง like ใช้ -ing, ถ้ามี last ใช้ช่อง 2 (went/had/built), ถ้ามี will probably ใช้ช่อง 1 (go)',
+    example: 'ผิด: He will probably went surfing. → ถูก: He will probably go surfing.',
+    questions: [
+      {
+        prompt: 'ประโยคใดเขียนไวยากรณ์ “ถูกต้อง” 100%?',
+        options: ['She went to a baseball game last spring.', 'She go to a baseball game last spring.', 'She will probably went rafting.', 'I like winter because I like ski.'],
+        answer: 'She went to a baseball game last spring.',
+        tip: 'last spring เป็นอดีต จึงใช้ went ถูกต้อง! (ข้ออื่นผิด: go ควรเป็น went, will probably went ควรเป็น go, like ski ควรเป็น skiing)'
+      },
+      {
+        prompt: 'ประโยค “They’ll probably went trekking next fall.” ควรแก้คำใด?',
+        options: ['แก้ went เป็น go', 'แก้ next เป็น last', 'แก้ They’ll เป็น They did', 'แก้ trekking เป็น trekked'],
+        answer: 'แก้ went เป็น go',
+        tip: 'หลัง They’ll probably (They will probably) ต้องตามด้วยกริยาช่อง 1 คือ go ครับ!'
+      }
+    ]
+  },
+  10: {
+    key: 'g10_master',
+    domain: 'gram_tense',
+    title: 'ประมวลไวยากรณ์ทั้งหมด Unit 6 (Boss Mastery)',
+    formula: 'Present (like + V-ing / because) • Past (did / V2) • Future (will probably + V1)',
+    explain: 'ศึกบอสใหญ่จะทดสอบทั้งคำศัพท์ 28 คำ และไวยากรณ์ครบทั้ง 3 กาล (Present, Past, Future) เพื่อประเมินผลความเข้าใจรวมทั้งบท!',
+    example: 'I like winter! Last winter I went sledding. Next winter I’ll probably go snowboarding!',
+    questions: [] // Integrated directly inside Boss Battle alternating Vocab & Grammar spells!
+  }
+};
+
+/* =========================================================================
+   4. 10 UNIQUE ADVENTURE STAGES DEFINITION
+   ========================================================================= */
+const STAGES = [
+  { num: 1, title: 'หอคอย 4 ฤดู', gameType: 'แยกหมวดฤดู + ไวยากรณ์ Why/Because', icon: '🏔️', badgeColor: 'from-sky-400 to-blue-600', bgClass: 'from-sky-100 via-cyan-50 to-blue-100', desc: 'จัดส่งคำศัพท์กิจกรรมประจำฤดู 8 คำ + พิชิตประตูไวยากรณ์ Why / Because!', vocabIds: ['winter','spring','summer','fall','ice_skating','skiing','planting_flowers','flying_kites','going_beach','waterskiing','camping','picking_apples'] },
+  { num: 2, title: 'ป่าจับคู่การ์ดมหัศจรรย์', gameType: 'พลิกการ์ดจับคู่ + ไวยากรณ์ love/hate', icon: '🌲', badgeColor: 'from-emerald-400 to-teal-600', bgClass: 'from-emerald-100 via-teal-50 to-lime-100', desc: 'พลิกการ์ดจับคู่คำศัพท์อังกฤษ–ไทย + ไวยากรณ์ don’t like ... at all / hate the cold & heat!', vocabIds: ['ice_skating','skiing','planting_flowers','flying_kites','going_beach','waterskiing','camping','picking_apples'] },
+  { num: 3, title: 'สะพานสะกดคำข้ามแม่น้ำ', gameType: 'สะกดคำศัพท์ + ไวยากรณ์ Let’s go', icon: '🌉', badgeColor: 'from-amber-400 to-orange-500', bgClass: 'from-amber-100 via-yellow-50 to-orange-100', desc: 'เรียงตัวอักษรสะกดคำศัพท์สร้างสะพาน + ไวยากรณ์ชักชวน Let’s go + V-ing!', vocabIds: ['skiing','camping','waterskiing','winter','spring','summer','go_surfing','go_rafting'] },
+  { num: 4, title: 'อ่าวตักฟองคำศัพท์อดีต', gameType: 'จิ้มฟองสบู่ Past + What did you do?', icon: '🫧', badgeColor: 'from-cyan-400 to-sky-600', bgClass: 'from-cyan-100 via-sky-50 to-indigo-100', desc: 'จิ้มฟองสบู่คำศัพท์ Past Tense + ประตูไวยากรณ์ถาม-ตอบอดีต What did ... do?', vocabIds: ['went_backpacking','raked_leaves','went_sledding','had_snowball','had_picnic','picked_flowers','went_swimming','built_sandcastle'] },
+  { num: 5, title: 'ประตูย้อนเวลา ปัจจุบัน ↔ อดีต', gameType: 'เชื่อม V1↔V2 + Regular/Irregular', icon: '⏳', badgeColor: 'from-violet-500 to-purple-700', bgClass: 'from-violet-100 via-purple-50 to-fuchsia-100', desc: 'เชื่อมโยงกริยาช่อง 1 กับช่อง 2 + ทดสอบไวยากรณ์กริยาเติม -ed และกริยาเปลี่ยนรูป!', vocabIds: ['went_backpacking','raked_leaves','went_sledding','had_snowball','had_picnic','picked_flowers','went_swimming','built_sandcastle'] },
+  { num: 6, title: 'เกาะสมบัติสายลับฟังเสียง', gameType: 'ฟังเสียงเปิดหีบ + will probably', icon: '🏴‍☠️', badgeColor: 'from-yellow-400 to-amber-600', bgClass: 'from-yellow-100 via-amber-50 to-rose-100', desc: 'ฟังเสียงคำศัพท์วันหยุดเปิดหีบสมบัติ + ไวยากรณ์วางแผนอนาคต will probably + V1!', vocabIds: ['go_trekking','go_water_park','go_rafting','go_baseball','go_scuba','go_surfing','go_snowboarding','go_horseback'] },
+  { num: 7, title: 'หุบเขาเมฆปริศนา', gameType: 'เปิดเมฆทายคำ + last vs next', icon: '☁️', badgeColor: 'from-pink-400 to-rose-600', bgClass: 'from-pink-100 via-rose-50 to-amber-100', desc: 'เปิดเมฆทายคำศัพท์จากคำใบ้ + ไวยากรณ์แยกอดีต (last) กับอนาคต (next/tomorrow)!', vocabIds: ['go_scuba','go_snowboarding','go_horseback','go_water_park','built_sandcastle','had_snowball','planting_flowers','picking_apples'] },
+  { num: 8, title: 'รถไฟด่วนเรียงประโยค', gameType: 'ต่อตู้รถไฟประโยค + โครงสร้างคำถาม', icon: '🚂', badgeColor: 'from-indigo-400 to-blue-700', bgClass: 'from-indigo-100 via-blue-50 to-sky-100', desc: 'ต่อตู้รถไฟเรียงประโยค Unit 6 + ทบทวนโครงสร้างประโยคคำถามและคำย่อ He’ll!', vocabIds: ['ice_skating','waterskiing','built_sandcastle','went_backpacking','go_surfing','go_scuba','go_water_park','go_snowboarding'] },
+  { num: 9, title: 'ลานสายฟ้า ถูกหรือผิด?', gameType: 'ความเร็ว ถูก/ผิด + จับผิดไวยากรณ์', icon: '⚡', badgeColor: 'from-orange-500 to-red-600', bgClass: 'from-orange-100 via-amber-50 to-red-100', desc: 'ตัดสินคำศัพท์ความเร็วสายฟ้า + ด่านนักสืบจับผิดไวยากรณ์ที่มักพลาดบ่อย!', vocabIds: VOCAB.map(v => v.id) },
+  { num: 10, title: 'ปราสาทมังกรเจ้าแห่ง 4 ฤดู', gameType: 'ศึกบอสใหญ่ คำศัพท์ + ไวยากรณ์ครบ!', icon: '🐉', badgeColor: 'from-fuchsia-500 via-purple-600 to-indigo-700', bgClass: 'from-purple-100 via-fuchsia-50 to-indigo-100', desc: 'ศึกบอสประเมินผลรวมทั้งคำศัพท์ 28 คำ และไวยากรณ์ Present / Past / Future!', vocabIds: VOCAB.map(v => v.id) }
+];
+
+/* =========================================================================
+   5. SOUND ENGINE (Web Audio API Synth + Web Speech API Pronunciation)
+   ========================================================================= */
+const Sound = {
+  ctx: null, sfxOn: true, bgmOn: false, bgmTimer: null, bgmStep: 0,
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+  },
+  tone(freq, duration = 0.14, type = 'sine', vol = 0.16, delay = 0) {
+    if (!this.sfxOn) return;
+    this.ensure();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + duration + 0.02);
+  },
+  click() { this.tone(560, 0.06, 'triangle', 0.12); },
+  flip() { this.tone(420, 0.07, 'sine', 0.1); this.tone(640, 0.08, 'sine', 0.09, 0.04); },
+  pop() {
+    if (!this.sfxOn) return;
+    this.ensure(); if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(320, now); osc.frequency.exponentialRampToValueAtTime(980, now + 0.09);
+    gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+    osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.11);
+  },
+  correct(combo = 1) {
+    const base = 523.25 * Math.pow(1.06, Math.min(combo - 1, 6));
+    this.tone(base, 0.12, 'triangle', 0.18, 0);
+    this.tone(base * 1.25, 0.14, 'triangle', 0.18, 0.07);
+    this.tone(base * 1.5, 0.22, 'sine', 0.2, 0.14);
+  },
+  wrong() { this.tone(240, 0.16, 'sawtooth', 0.1, 0); this.tone(185, 0.24, 'sawtooth', 0.1, 0.12); },
+  spell() { [440, 554, 659, 880, 1108].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.14, i * 0.045)); },
+  victory() {
+    const notes = [523, 659, 784, 1046, 784, 1046];
+    const times = [0, 0.11, 0.22, 0.34, 0.50, 0.62];
+    notes.forEach((f, i) => this.tone(f, i === 5 ? 0.45 : 0.14, 'triangle', 0.18, times[i]));
+  },
+  startBgm() {
+    if (this.bgmTimer) return;
+    this.ensure();
+    const melody = [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 0];
+    this.bgmTimer = setInterval(() => {
+      if (!this.bgmOn || !this.ctx) return;
+      const f = melody[this.bgmStep % melody.length]; this.bgmStep++;
+      if (f > 0) {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(f, now);
+        gain.gain.setValueAtTime(0.001, now); gain.gain.exponentialRampToValueAtTime(0.04, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.32);
+        osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.34);
+      }
+    }, 360);
+  },
+  stopBgm() { if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; } },
+  speak(text, slow = false) {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US'; u.rate = slow ? 0.72 : 0.96; u.pitch = 1.05;
+      const voices = window.speechSynthesis.getVoices();
+      const enVoice = voices.find(v => /en[-_]US/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+      if (enVoice) u.voice = enVoice;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+};
+
+/* =========================================================================
+   6. PARTICLE & CONFETTI ENGINE
+   ========================================================================= */
+const FX = {
+  canvas: null, ctx: null, particles: [], raf: null,
+  init() {
+    this.canvas = document.getElementById('fxCanvas');
+    this.ctx = this.canvas.getContext('2d');
+    const resize = () => { this.canvas.width = window.innerWidth; this.canvas.height = window.innerHeight; };
+    resize(); window.addEventListener('resize', resize);
+  },
+  burst(x, y, count = 22, colors = ['#f59e0b','#10b981','#38bdf8','#f43f5e','#a855f7']) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = 2.5 + Math.random() * 5.2;
+      this.particles.push({ x, y, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd - 2, size: 5 + Math.random()*6, color: colors[i%colors.length], life: 1, rot: Math.random()*Math.PI, vrot: (Math.random()-0.5)*0.25, shape: i%3===0?'star':(i%3===1?'circle':'rect') });
+    }
+    if (!this.raf) this.loop();
+  },
+  confetti() {
+    const w = window.innerWidth;
+    for (let k = 0; k < 4; k++) setTimeout(() => this.burst(w*(0.2+Math.random()*0.6), window.innerHeight*(0.22+Math.random()*0.25), 30), k*160);
+  },
+  floatText(text, x, y, color = '#16a34a') {
+    const el = document.createElement('div');
+    el.className = 'floating-text text-lg sm:text-xl';
+    el.style.left = `${x}px`; el.style.top = `${y}px`; el.style.color = color;
+    el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 920);
+  },
+  loop() {
+    const c = this.ctx; c.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.rot += p.vrot; p.life -= 0.022;
+      if (p.life <= 0) { this.particles.splice(i, 1); continue; }
+      c.save(); c.globalAlpha = Math.max(0, p.life); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.color;
+      if (p.shape === 'circle') { c.beginPath(); c.arc(0, 0, p.size/2, 0, Math.PI*2); c.fill(); }
+      else if (p.shape === 'rect') { c.fillRect(-p.size/2, -p.size/3, p.size, p.size*0.66); }
+      else {
+        c.beginPath();
+        for (let s = 0; s < 5; s++) {
+          const a = (s*4*Math.PI)/5 - Math.PI/2, r = p.size*0.65;
+          if (s===0) c.moveTo(Math.cos(a)*r, Math.sin(a)*r); else c.lineTo(Math.cos(a)*r, Math.sin(a)*r);
+        }
+        c.closePath(); c.fill();
+      }
+      c.restore();
+    }
+    this.raf = this.particles.length > 0 ? requestAnimationFrame(() => this.loop()) : null;
+  }
+};
+
+/* =========================================================================
+   7. PERSISTENT STATE & LEARNER ANALYTICS TRACKER
+   ========================================================================= */
+const STATE = {
+  stars: {},          // { stageNum: 0..3 }
+  gems: 0,
+  mastered: {},       // { vocabId: count }
+  freePlay: true,
+
+  // Granular Learner Assessment & Development Data
+  domainStats: {
+    vocab_season: { right: 0, total: 0 },
+    vocab_adv:    { right: 0, total: 0 },
+    gram_present: { right: 0, total: 0 },
+    gram_tense:   { right: 0, total: 0 },
+  },
+  missedVocab: {},    // { vocabId: missCount }
+  missedGrammar: {},  // { gramKey: { stageNum, title, domain, count } }
+  stageHistory: {},   // { stageNum: { attempts, firstPct, lastPct, bestPct, bestVocabPct, bestGramPct, passed } }
+
+  // Current Stage Session Telemetry
+  currentStage: null,
+  activeTimers: [],
+  activeRafs: [],
+  stageCombo: 0,
+  sessionVocabRight: 0,
+  sessionVocabTotal: 0,
+  sessionGramRight: 0,
+  sessionGramTotal: 0,
+  stageVocabHit: new Set(),
+  stageVocabMiss: new Set(),
+  stageGramMiss: new Set(),
+};
+
+function saveProgress() {
+  try {
+    localStorage.setItem('season_quest_u6_v2', JSON.stringify({
+      stars: STATE.stars,
+      gems: STATE.gems,
+      mastered: STATE.mastered,
+      freePlay: STATE.freePlay,
+      domainStats: STATE.domainStats,
+      missedVocab: STATE.missedVocab,
+      missedGrammar: STATE.missedGrammar,
+      stageHistory: STATE.stageHistory,
+    }));
+  } catch (e) {}
+}
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem('season_quest_u6_v2');
+    if (raw) {
+      const d = JSON.parse(raw);
+      STATE.stars = d.stars || {};
+      STATE.gems = d.gems || 0;
+      STATE.mastered = d.mastered || {};
+      if (typeof d.freePlay === 'boolean') STATE.freePlay = d.freePlay;
+      if (d.domainStats) STATE.domainStats = { ...STATE.domainStats, ...d.domainStats };
+      STATE.missedVocab = d.missedVocab || {};
+      STATE.missedGrammar = d.missedGrammar || {};
+      STATE.stageHistory = d.stageHistory || {};
+    }
+  } catch (e) {}
+}
+
+function updateHud() {
+  const totalStars = Object.values(STATE.stars).reduce((a, b) => a + b, 0);
+  document.getElementById('hudStars').textContent = totalStars;
+  document.getElementById('hudGems').textContent = STATE.gems;
+}
+
+function clearStageTimers() {
+  STATE.activeTimers.forEach(t => { clearTimeout(t); clearInterval(t); });
+  STATE.activeTimers = [];
+  STATE.activeRafs.forEach(r => cancelAnimationFrame(r));
+  STATE.activeRafs = [];
+}
+
+function addInterval(fn, ms) { const id = setInterval(fn, ms); STATE.activeTimers.push(id); return id; }
+function addTimeout(fn, ms) { const id = setTimeout(fn, ms); STATE.activeTimers.push(id); return id; }
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function recordVocab(vocabId, isRight, ev) {
+  STATE.sessionVocabTotal++;
+  const v = vocabId ? VOCAB_BY_ID[vocabId] : null;
+  const dom = v?.domain || 'vocab_season';
+  STATE.domainStats[dom].total++;
+
+  if (isRight) {
+    STATE.sessionVocabRight++;
+    STATE.domainStats[dom].right++;
+    STATE.stageCombo++;
+    STATE.gems += 5 + Math.min(STATE.stageCombo, 5);
+    if (vocabId) {
+      STATE.mastered[vocabId] = (STATE.mastered[vocabId] || 0) + 1;
+      STATE.stageVocabHit.add(vocabId);
+    }
+    Sound.correct(STATE.stageCombo);
+    const x = ev?.clientX || window.innerWidth / 2;
+    const y = ev?.clientY || window.innerHeight / 2;
+    FX.burst(x, y, 16);
+    FX.floatText(STATE.stageCombo >= 3 ? `🔥 COMBO x${STATE.stageCombo}!` : '+💎 เก่งมาก!', x - 35, y - 20, '#16a34a');
+  } else {
+    STATE.stageCombo = 0;
+    if (vocabId) {
+      STATE.stageVocabMiss.add(vocabId);
+      STATE.missedVocab[vocabId] = (STATE.missedVocab[vocabId] || 0) + 1;
+    }
+    Sound.wrong();
+    const x = ev?.clientX || window.innerWidth / 2;
+    const y = ev?.clientY || window.innerHeight / 2;
+    FX.floatText('ลองอีกครั้งนะ!', x - 45, y - 20, '#e11d48');
+  }
+  updateHud();
+  saveProgress();
+}
+
+function recordGrammar(gramKey, stageNum, domain, title, isRight, ev) {
+  STATE.sessionGramTotal++;
+  const dom = domain || 'gram_tense';
+  STATE.domainStats[dom].total++;
+
+  if (isRight) {
+    STATE.sessionGramRight++;
+    STATE.domainStats[dom].right++;
+    STATE.stageCombo++;
+    STATE.gems += 8;
+    Sound.correct(STATE.stageCombo);
+    const x = ev?.clientX || window.innerWidth / 2;
+    const y = ev?.clientY || window.innerHeight / 2;
+    FX.burst(x, y, 18, ['#a855f7','#38bdf8','#f59e0b','#10b981']);
+    FX.floatText('✨ ไวยากรณ์เป๊ะ!', x - 50, y - 20, '#7c3aed');
+  } else {
+    STATE.stageCombo = 0;
+    STATE.stageGramMiss.add(gramKey);
+    if (!STATE.missedGrammar[gramKey]) {
+      STATE.missedGrammar[gramKey] = { stageNum, title, domain: dom, count: 0 };
+    }
+    STATE.missedGrammar[gramKey].count++;
+    Sound.wrong();
+    const x = ev?.clientX || window.innerWidth / 2;
+    const y = ev?.clientY || window.innerHeight / 2;
+    FX.floatText('ดูคำอธิบายด้านล่างนะ 💡', x - 75, y - 20, '#e11d48');
+  }
+  updateHud();
+  saveProgress();
+}
+
+function toggleSfx() {
+  Sound.sfxOn = !Sound.sfxOn;
+  document.getElementById('btnSfx').textContent = Sound.sfxOn ? '🔊' : '🔇';
+  if (Sound.sfxOn) Sound.click();
+}
+
+function toggleBgm() {
+  Sound.bgmOn = !Sound.bgmOn;
+  const btn = document.getElementById('btnBgm');
+  btn.textContent = Sound.bgmOn ? '🎶' : '🎵';
+  btn.classList.toggle('bg-emerald-400', Sound.bgmOn);
+  btn.classList.toggle('text-emerald-950', Sound.bgmOn);
+  if (Sound.bgmOn) Sound.startBgm(); else Sound.stopBgm();
+}
+
+function openModal(html) {
+  const ov = document.getElementById('modalOverlay');
+  document.getElementById('modalBox').innerHTML = html;
+  ov.classList.remove('hidden'); ov.classList.add('flex');
+}
+
+function closeModal() {
+  const ov = document.getElementById('modalOverlay');
+  ov.classList.add('hidden'); ov.classList.remove('flex');
+}
+
+/* =========================================================================
+   8. ANALYTICS COMPUTATION ENGINE (จุดแข็ง จุดอ่อน คำแนะนำ พัฒนาการ)
+   ========================================================================= */
+function computeAnalytics() {
+  const domainArr = Object.values(LEARNING_DOMAINS).map(dom => {
+    const st = STATE.domainStats[dom.id] || { right: 0, total: 0 };
+    const pct = st.total > 0 ? Math.round((st.right / st.total) * 100) : null;
+    const rubric = pct !== null ? getRubricForPct(pct) : null;
+    return { ...dom, right: st.right, total: st.total, pct, rubric };
+  });
+
+  const testedDomains = domainArr.filter(d => d.total > 0);
+  const totalRight = domainArr.reduce((s, d) => s + d.right, 0);
+  const totalAttempts = domainArr.reduce((s, d) => s + d.total, 0);
+  const overallPct = totalAttempts > 0 ? Math.round((totalRight / totalAttempts) * 100) : null;
+  const overallRubric = overallPct !== null ? getRubricForPct(overallPct) : null;
+
+  const passedStages = Object.values(STATE.stageHistory).filter(h => h.passed).length;
+  const playedStages = Object.keys(STATE.stageHistory).length;
+  const totalStars = Object.values(STATE.stars).reduce((a, b) => a + b, 0);
+
+  // Unit passing condition: passed all 10 stages AND overall >= 60%
+  const unitPassed = passedStages === 10 && overallPct !== null && overallPct >= 60;
+
+  // Strengths & Weaknesses
+  const strengths = testedDomains.filter(d => d.pct >= 75).sort((a, b) => b.pct - a.pct);
+  const weaknesses = testedDomains.filter(d => d.pct < 75).sort((a, b) => a.pct - b.pct);
+
+  // Top missed vocab & grammar items
+  const topMissedVocab = Object.entries(STATE.missedVocab)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([id, count]) => ({ vocab: VOCAB_BY_ID[id], count }))
+    .filter(x => x.vocab);
+
+  const topMissedGrammar = Object.values(STATE.missedGrammar)
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 4);
+
+  // Development growth across replayed stages
+  const improvements = Object.entries(STATE.stageHistory)
+    .filter(([, h]) => h.attempts >= 2)
+    .map(([num, h]) => ({ stageNum: Number(num), diff: h.bestPct - h.firstPct, first: h.firstPct, best: h.bestPct }));
+
+  // Build Personalized Recommendations
+  const advice = [];
+  if (totalAttempts === 0) {
+    advice.push('เริ่มเล่นด่านที่ 1 เพื่อเก็บข้อมูลประเมินพัฒนาการทั้ง 4 ด้าน (คำศัพท์ 4 ฤดู, คำศัพท์อดีต/วันหยุด, ไวยากรณ์ความชอบ และไวยากรณ์อดีต–อนาคต)');
+  } else {
+    if (weaknesses.length > 0) {
+      const w = weaknesses[0];
+      advice.push(`ด้านที่ควรเร่งพัฒนาอันดับแรกคือ “${w.name}” (ปัจจุบัน ${w.pct}%): ${w.studyTip}`);
+      const recStage = w.stages.find(s => !STATE.stageHistory[s]?.passed) || w.stages[0];
+      advice.push(`แนะนำให้ฝึกซ้ำที่ ด่าน ${recStage}: ${STAGES[recStage - 1].title} โดยเปิดอ่านการ์ดคำศัพท์และสูตรไวยากรณ์ก่อนเริ่มเล่น`);
+    } else if (strengths.length > 0) {
+      advice.push(`ยอดเยี่ยมมาก! ผู้เรียนทำคะแนนได้ดีเยี่ยมทุกด้านที่ฝึกแล้ว (${overallPct}%) แนะนำลุยด่านที่เหลือให้ครบ 10 ด่านเพื่อคว้ามงกุฎ Unit 6!`);
+    }
+    if (topMissedVocab.length > 0) {
+      const words = topMissedVocab.slice(0, 3).map(x => `${x.vocab.en} (${x.vocab.th})`).join(', ');
+      advice.push(`คำศัพท์ที่ควรทบทวนเป็นพิเศษ: ${words} — แนะนำกดฟังเสียง 🔊 ซ้ำในสมุดคำศัพท์`);
+    }
+    if (topMissedGrammar.length > 0) {
+      advice.push(`หัวข้อไวยากรณ์ที่ควรเน้นเพิ่มเติม: ${topMissedGrammar[0].title} (ด่าน ${topMissedGrammar[0].stageNum})`);
+    }
+    if (improvements.some(im => im.diff > 0)) {
+      const bestIm = improvements.sort((a, b) => b.diff - a.diff)[0];
+      advice.push(`พัฒนาการน่าชื่นชม! ด่าน ${bestIm.stageNum} คะแนนเพิ่มขึ้น +${bestIm.diff}% (จาก ${bestIm.first}% → ${bestIm.best}%) แสดงถึงการเรียนรู้และแก้ไขจุดผิดพลาดได้ดีมาก!`);
+    }
+  }
+
+  return {
+    domainArr, overallPct, overallRubric, passedStages, playedStages, totalStars,
+    unitPassed, strengths, weaknesses, topMissedVocab, topMissedGrammar, improvements, advice, totalAttempts
+  };
+}
+
+/* =========================================================================
+   9. HOME SCREEN / ADVENTURE MAP + RUBRIC CRITERIA ON FIRST PAGE!
+   ========================================================================= */
+function goToMap() {
+  clearStageTimers();
+  closeModal();
+  STATE.currentStage = null;
+  renderMap();
+}
+
+function getHighestUnlocked() {
+  if (STATE.freePlay) return 10;
+  let maxPassed = 0;
+  for (let i = 1; i <= 10; i++) if (STATE.stageHistory[i]?.passed) maxPassed = i;
+  return Math.min(10, maxPassed + 1);
+}
+
+function toggleFreePlay() {
+  Sound.click();
+  STATE.freePlay = !STATE.freePlay;
+  saveProgress();
+  renderMap();
+}
+
+function renderMap() {
+  const root = document.getElementById('appRoot');
+  const an = computeAnalytics();
+  const masteredCount = Object.keys(STATE.mastered).length;
+  const nextStage = (() => {
+    for (let i = 1; i <= 10; i++) if (!STATE.stageHistory[i]?.passed) return i;
+    return 10;
+  })();
+  const unlockedUpTo = getHighestUnlocked();
+
+  root.innerHTML = `
+    <div class="space-y-5 anim-pop">
+      <!-- HERO ADVENTURE BANNER -->
+      <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-500 via-indigo-500 to-purple-600 text-white p-5 sm:p-6 shadow-xl border-4 border-white/80">
+        <div class="pointer-events-none absolute top-2 right-6 text-4xl opacity-25 anim-cloud">☁️</div>
+        <div class="pointer-events-none absolute bottom-2 right-24 text-3xl opacity-25 anim-float">🌈</div>
+        <div class="pointer-events-none absolute top-3 left-1/2 text-2xl opacity-25 anim-sparkle">✨</div>
+
+        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="space-y-2 text-center md:text-left">
+            <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs font-extrabold border border-white/30">
+              <span>🗺️</span>
+              <span>Unit 6: Fun in the Seasons • คำศัพท์ 28 คำ + ไวยากรณ์ 10 ด่าน</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black drop-shadow-sm">
+              การผจญภัยพิชิตคำศัพท์ & ไวยากรณ์ 4 ฤดู! ❄️🌸☀️🍂
+            </h1>
+            <p class="text-sky-100 text-sm max-w-xl">
+              แต่ละด่านประกอบด้วย <b>ขั้นที่ 1: มินิเกมคำศัพท์สุดสนุก</b> และ <b>ขั้นที่ 2: ประตูไวยากรณ์ประจำด่าน</b> พร้อมระบบประเมินผลพัฒนาการตามเกณฑ์รูบริคและวิเคราะห์จุดแข็ง–จุดอ่อนรายด้าน!
+            </p>
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-1">
+              <button onclick="openStageWarmup(${nextStage})" class="btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 font-black px-5 py-2.5 rounded-2xl text-sm sm:text-base flex items-center gap-2">
+                <span>🚀</span><span>ลุยด่านที่ ${nextStage}: ${STAGES[nextStage - 1].title}</span>
+              </button>
+              <button onclick="openAnalyticsReport()" class="btn-3d bg-emerald-400 hover:bg-emerald-300 text-emerald-950 font-black px-4 py-2.5 rounded-2xl text-sm flex items-center gap-1.5">
+                <span>📊</span><span>รายงานวิเคราะห์ผู้เรียน</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Summary Card -->
+          <div class="bg-white/15 backdrop-blur-md border-2 border-white/30 rounded-2xl p-3.5 min-w-[225px] space-y-2 text-xs">
+            <div class="flex justify-between font-bold">
+              <span>🚩 ผ่านเกณฑ์แล้ว</span>
+              <span>${an.passedStages} / 10 ด่าน</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-900/30 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-amber-300 to-emerald-300 rounded-full transition-all" style="width:${an.passedStages * 10}%"></div>
+            </div>
+            <div class="flex justify-between font-bold pt-0.5">
+              <span>🎯 ความแม่นยำรวม</span>
+              <span>${an.overallPct !== null ? `${an.overallPct}% (${an.overallRubric.short})` : 'ยังไม่เริ่มเล่น'}</span>
+            </div>
+            <div class="flex justify-between font-bold">
+              <span>📚 คำศัพท์ที่ฝึกแล้ว</span>
+              <span>${masteredCount} / ${VOCAB.length} คำ</span>
+            </div>
+            <div class="pt-1.5 flex items-center justify-between border-t border-white/20">
+              <span class="text-sky-100">โหมดเลือกด่านอิสระ</span>
+              <button onclick="toggleFreePlay()" class="px-2.5 py-0.5 rounded-full font-extrabold text-xs ${STATE.freePlay ? 'bg-emerald-400 text-emerald-950' : 'bg-white/25 text-white'}">
+                ${STATE.freePlay ? 'เปิดอยู่ 🔓' : 'ปิด 🔒'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RUBRIC PASSING CRITERIA ON FIRST PAGE (เกณฑ์การผ่านตามรูบริค ในหน้าแรก) -->
+      <section class="adventure-card rounded-3xl p-4 sm:p-5 space-y-3.5 border-amber-300">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
+              <span>📋</span><span>เกณฑ์การประเมินและเกณฑ์การผ่านตามรูบริค (Assessment Rubric)</span>
+            </h2>
+            <p class="text-xs text-slate-600 font-semibold mt-0.5">
+              เกณฑ์ผ่านรายด่าน: คะแนนรวม (คำศัพท์ + ไวยากรณ์) <span class="text-emerald-700 font-black">≥ 60% (⭐ ขึ้นไป)</span> • เกณฑ์ผ่านทั้งหน่วย Unit 6: <span class="text-indigo-700 font-black">ผ่านครบ 10 ด่าน และคะแนนเฉลี่ยรวม ≥ 60%</span>
+            </p>
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black border-2
+            ${an.unitPassed ? 'bg-emerald-100 text-emerald-900 border-emerald-400' : 'bg-indigo-50 text-indigo-800 border-indigo-200'}">
+            <span>${an.unitPassed ? '🏆 ผ่านเกณฑ์หน่วย Unit 6 แล้ว!' : `สถานะปัจจุบัน: ผ่าน ${an.passedStages}/10 ด่าน`}</span>
+          </div>
+        </div>
+
+        <!-- 4 Rubric Levels Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          ${RUBRIC_LEVELS.map(r => `
+            <div class="rounded-2xl p-3 border-2 ${r.badge} flex flex-col justify-between space-y-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-black text-xs sm:text-sm">${r.icon} ระดับ ${r.level}: ${r.short}</span>
+                <span class="text-xs font-black px-2 py-0.5 rounded-full bg-white/75">
+                  ${r.level === 1 ? '< 60%' : (r.level === 2 ? '60–69%' : (r.level === 3 ? '70–84%' : '85–100%'))}
+                </span>
+              </div>
+              <div class="text-sm tracking-tight">${r.stars > 0 ? '⭐'.repeat(r.stars) : '🔄 ยังไม่ผ่านเกณฑ์'}</div>
+              <div class="text-xs leading-snug opacity-90">
+                <div><b>คำศัพท์:</b> ${r.vocabDesc}</div>
+                <div class="mt-0.5"><b>ไวยากรณ์:</b> ${r.grammarDesc}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Live Learner Mini-Analysis Strip (shows 4 domains immediately on Home!) -->
+        <div class="rounded-2xl bg-slate-50 border-2 border-slate-200 p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-black text-slate-700 flex items-center gap-1.5">
+              <span>📈</span><span>สรุปพัฒนาการผู้เรียนรายด้าน (อัปเดตอัตโนมัติหลังเล่นแต่ละด่าน)</span>
+            </div>
+            <button onclick="openAnalyticsReport()" class="text-xs font-black text-indigo-700 hover:text-indigo-900 underline">
+              ดูวิเคราะห์จุดแข็ง–จุดอ่อน & คำแนะนำแบบละเอียด →
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            ${an.domainArr.map(d => `
+              <div class="bg-white rounded-xl p-2.5 border border-slate-200 space-y-1">
+                <div class="flex items-center justify-between text-xs font-extrabold">
+                  <span class="truncate">${d.icon} ${d.short}</span>
+                  <span class="${d.pct === null ? 'text-slate-400' : (d.pct >= 70 ? 'text-emerald-700' : (d.pct >= 60 ? 'text-amber-700' : 'text-rose-600'))}">
+                    ${d.pct !== null ? `${d.pct}%` : 'รอประเมิน'}
+                  </span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r ${d.color} rounded-full transition-all" style="width:${d.pct ?? 0}%"></div>
+                </div>
+                <div class="text-[11px] text-slate-500 font-semibold">
+                  ${d.rubric ? `${d.rubric.icon} ${d.rubric.short} (${d.right}/${d.total})` : 'เล่นด่านเพื่อเริ่มวัดผล'}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- 10-STAGE ADVENTURE MAP -->
+      <section class="adventure-card rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-800 flex items-center gap-2">
+              <span>🧭</span><span>เส้นทางผจญภัย 10 ด่าน (คำศัพท์ + ไวยากรณ์ทุกด่าน)</span>
+            </h2>
+            <p class="text-xs text-slate-500 font-medium">แตะแต่ละด่านเพื่อทบทวนคำศัพท์และสรุปไวยากรณ์ก่อนเริ่มผจญภัย!</p>
+          </div>
+          ${an.totalAttempts > 0 ? `<button onclick="resetProgress()" class="text-xs text-slate-400 hover:text-rose-500 underline">รีเซ็ตผลการประเมิน</button>` : ''}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          ${STAGES.map(st => {
+            const hist = STATE.stageHistory[st.num];
+            const stars = STATE.stars[st.num] || 0;
+            const locked = st.num > unlockedUpTo;
+            const isNext = st.num === nextStage;
+            const gr = STAGE_GRAMMAR[st.num];
+            return `
+              <button ${locked ? 'disabled' : `onclick="openStageWarmup(${st.num})"`}
+                class="relative group text-left rounded-2xl p-3.5 border-[3px] transition-all flex flex-col justify-between min-h-[192px]
+                ${locked
+                  ? 'bg-slate-100 border-slate-200 opacity-65 cursor-not-allowed'
+                  : `bg-gradient-to-br ${st.bgClass} border-white shadow-md hover:-translate-y-1 hover:shadow-xl cursor-pointer ${isNext ? 'ring-4 ring-amber-400 anim-pulse-node' : ''}`
+                }">
+                <div class="flex items-center justify-between gap-1 mb-1.5">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black text-white bg-gradient-to-r ${st.badgeColor} shadow-sm">
+                    ด่าน ${st.num}
+                  </span>
+                  <div class="text-sm tracking-tight">
+                    ${locked ? '🔒' : [1,2,3].map(k => `<span class="${k <= stars ? 'opacity-100' : 'opacity-25 grayscale'}">⭐</span>`).join('')}
+                  </div>
+                </div>
+
+                <div class="my-1">
+                  <div class="text-3xl mb-1 transform group-hover:scale-110 transition-transform inline-block">${st.icon}</div>
+                  <div class="font-black text-slate-800 text-sm leading-snug">${st.title}</div>
+                  <div class="text-xs font-bold text-indigo-700 mt-0.5 leading-snug">${st.gameType}</div>
+                  <div class="mt-1.5 text-[11px] font-bold text-purple-800 bg-white/70 rounded-lg px-2 py-0.5 line-clamp-1 border border-purple-200/70">
+                    📝 ${gr.title.split('(')[0].trim()}
+                  </div>
+                </div>
+
+                <div class="mt-2 pt-2 border-t border-slate-900/10 flex items-center justify-between text-xs font-extrabold">
+                  <span class="${hist ? (hist.passed ? 'text-emerald-700' : 'text-rose-600') : 'text-slate-600'}">
+                    ${hist ? `${hist.bestPct}% ${hist.passed ? '✅' : '🔄'}` : `📚 ${st.vocabIds.length} คำ`}
+                  </span>
+                  <span class="${locked ? 'text-slate-400' : 'text-indigo-700 group-hover:translate-x-0.5 transition-transform'}">
+                    ${locked ? 'ล็อกอยู่' : (hist ? 'ฝึกซ้ำ ↻' : 'เริ่มลุย →')}
+                  </span>
+                </div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+function resetProgress() {
+  if (!confirm('ต้องการรีเซ็ตดาว อัญมณี และผลการวิเคราะห์พัฒนาการทั้งหมดใช่ไหม?')) return;
+  STATE.stars = {};
+  STATE.gems = 0;
+  STATE.mastered = {};
+  STATE.domainStats = {
+    vocab_season: { right: 0, total: 0 },
+    vocab_adv:    { right: 0, total: 0 },
+    gram_present: { right: 0, total: 0 },
+    gram_tense:   { right: 0, total: 0 },
+  };
+  STATE.missedVocab = {};
+  STATE.missedGrammar = {};
+  STATE.stageHistory = {};
+  saveProgress();
+  updateHud();
+  renderMap();
+}
+
+/* =========================================================================
+   10. LEARNER ANALYTICS & PROGRESS REPORT MODAL (วิเคราะห์ผู้เรียนละเอียด)
+   ========================================================================= */
+function openAnalyticsReport() {
+  Sound.click();
+  const an = computeAnalytics();
+
+  openModal(`
+    <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 text-white p-4 sm:p-5 flex items-center justify-between gap-2">
+      <div>
+        <h3 class="text-lg sm:text-xl font-black flex items-center gap-2"><span>📊</span><span>รายงานประเมินพัฒนาการและวิเคราะห์ผู้เรียน</span></h3>
+        <p class="text-xs text-emerald-100">วิเคราะห์ความเข้าใจตามเกณฑ์รูบริค 4 ด้าน • จุดแข็ง • จุดอ่อน • คำแนะนำเฉพาะบุคคล</p>
+      </div>
+      <button onclick="closeModal(); Sound.click()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 font-black text-lg">✕</button>
+    </div>
+
+    <div class="p-4 sm:p-5 space-y-4 max-h-[78vh] overflow-y-auto custom-scroll">
+      <!-- Top Summary KPIs -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="rounded-2xl p-3 bg-indigo-50 border-2 border-indigo-200 text-center">
+          <div class="text-xs font-bold text-indigo-700">คะแนนความแม่นยำรวม</div>
+          <div class="text-2xl font-black text-indigo-950">${an.overallPct !== null ? `${an.overallPct}%` : '—'}</div>
+          <div class="text-xs font-extrabold text-indigo-600">${an.overallRubric ? `${an.overallRubric.icon} ${an.overallRubric.short}` : 'ยังไม่เริ่มประเมิน'}</div>
+        </div>
+        <div class="rounded-2xl p-3 bg-emerald-50 border-2 border-emerald-200 text-center">
+          <div class="text-xs font-bold text-emerald-700">ด่านที่ผ่านเกณฑ์</div>
+          <div class="text-2xl font-black text-emerald-950">${an.passedStages} / 10</div>
+          <div class="text-xs font-extrabold text-emerald-600">${an.unitPassed ? '🏆 ผ่านทั้งหน่วย!' : 'เกณฑ์ ≥ 60%'}</div>
+        </div>
+        <div class="rounded-2xl p-3 bg-amber-50 border-2 border-amber-200 text-center">
+          <div class="text-xs font-bold text-amber-800">ดาวที่สะสมได้</div>
+          <div class="text-2xl font-black text-amber-950">⭐ ${an.totalStars}/30</div>
+          <div class="text-xs font-extrabold text-amber-700">💎 ${STATE.gems} อัญมณี</div>
+        </div>
+        <div class="rounded-2xl p-3 bg-purple-50 border-2 border-purple-200 text-center">
+          <div class="text-xs font-bold text-purple-700">จำนวนข้อที่ฝึกแล้ว</div>
+          <div class="text-2xl font-black text-purple-950">${an.totalAttempts}</div>
+          <div class="text-xs font-extrabold text-purple-600">คำศัพท์ + ไวยากรณ์</div>
+        </div>
+      </div>
+
+      <!-- 4-Domain Rubric Diagnostic -->
+      <div class="rounded-2xl border-2 border-slate-200 bg-slate-50 p-4 space-y-3">
+        <div class="font-black text-sm text-slate-800 flex items-center gap-1.5">
+          <span>🎯</span><span>การวิเคราะห์สมรรถนะรายด้าน (4 ด้านหลักตามบทเรียน Unit 6)</span>
+        </div>
+        <div class="space-y-2.5">
+          ${an.domainArr.map(d => `
+            <div class="bg-white rounded-xl p-3 border border-slate-200 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="font-black text-xs sm:text-sm text-slate-800">${d.icon} ${d.name}</div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-slate-500">${d.total > 0 ? `ตอบถูก ${d.right}/${d.total} ครั้ง` : 'ยังไม่มีข้อมูล'}</span>
+                  <span class="text-xs font-black px-2.5 py-0.5 rounded-full border ${d.rubric ? d.rubric.badge : 'bg-slate-100 text-slate-500 border-slate-200'}">
+                    ${d.rubric ? `${d.pct}% • ${d.rubric.short}` : 'รอประเมิน'}
+                  </span>
+                </div>
+              </div>
+              <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r ${d.color} rounded-full transition-all" style="width:${d.pct ?? 0}%"></div>
+              </div>
+              ${d.pct !== null && d.pct < 75 ? `
+                <div class="text-xs text-rose-700 bg-rose-50 rounded-lg px-2.5 py-1.5 font-semibold">
+                  📌 <b>เนื้อหาที่ต้องพัฒนาเพิ่มเติม:</b> ${d.studyTip}
+                </div>
+              ` : (d.pct !== null ? `
+                <div class="text-xs text-emerald-700 font-semibold">✅ ผู้เรียนมีความเข้าใจด้านนี้ในระดับดีมาก!</div>
+              ` : '')}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Strengths & Weaknesses Side-by-Side -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Strengths -->
+        <div class="rounded-2xl border-2 border-emerald-300 bg-emerald-50/70 p-3.5 space-y-2">
+          <div class="font-black text-sm text-emerald-900 flex items-center gap-1.5"><span>💪</span><span>จุดแข็งของผู้เรียน (Strengths)</span></div>
+          ${an.strengths.length > 0 ? `
+            <ul class="space-y-1.5 text-xs text-emerald-950 font-semibold">
+              ${an.strengths.map(s => `<li>• <b>${s.name}</b> (${s.pct}%) — ทำได้ดีและแม่นยำตามเกณฑ์ระดับ${s.rubric.short}</li>`).join('')}
+            </ul>
+          ` : `<div class="text-xs text-emerald-800/80">เมื่อทำคะแนนแต่ละด้านได้ ≥ 75% จุดแข็งของผู้เรียนจะแสดงที่นี่ครับ 🌟</div>`}
+        </div>
+
+        <!-- Weaknesses -->
+        <div class="rounded-2xl border-2 border-rose-300 bg-rose-50/70 p-3.5 space-y-2">
+          <div class="font-black text-sm text-rose-900 flex items-center gap-1.5"><span>🎯</span><span>จุดอ่อน / ด้านที่ควรพัฒนาเพิ่ม (Weaknesses)</span></div>
+          ${an.weaknesses.length > 0 ? `
+            <ul class="space-y-2 text-xs text-rose-950 font-semibold">
+              ${an.weaknesses.map(w => {
+                const targetSt = w.stages.find(s => !STATE.stageHistory[s]?.passed) || w.stages[0];
+                return `
+                  <li class="flex flex-col gap-1 bg-white/80 rounded-xl p-2 border border-rose-200">
+                    <span>• <b>${w.name}</b> (${w.pct}%) — ต่ำกว่าเป้าหมาย 75%</span>
+                    <button onclick="openStageWarmup(${targetSt})" class="self-start text-[11px] font-black bg-rose-500 hover:bg-rose-600 text-white px-2.5 py-1 rounded-lg">
+                      ไปฝึกเสริม ด่าน ${targetSt}: ${STAGES[targetSt - 1].title} →
+                    </button>
+                  </li>
+                `;
+              }).join('')}
+            </ul>
+          ` : `<div class="text-xs text-rose-800/80">${an.totalAttempts > 0 ? 'เยี่ยมมาก! ยังไม่พบจุดอ่อนที่ต่ำกว่า 75% 🎉' : 'เริ่มเล่นด่านเพื่อวิเคราะห์จุดที่ควรพัฒนาเพิ่ม'}</div>`}
+        </div>
+      </div>
+
+      <!-- Specific Missed Vocab & Grammar Details -->
+      ${(an.topMissedVocab.length > 0 || an.topMissedGrammar.length > 0) ? `
+        <div class="rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-3.5 space-y-2.5">
+          <div class="font-black text-sm text-amber-950 flex items-center gap-1.5"><span>🔍</span><span>รายการคำศัพท์และไวยากรณ์ที่ควรทบทวนเป็นพิเศษ</span></div>
+          ${an.topMissedVocab.length > 0 ? `
+            <div>
+              <div class="text-xs font-extrabold text-amber-900 mb-1.5">คำศัพท์ที่ตอบพลาดบ่อย (แตะฟังเสียงทบทวน 🔊):</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${an.topMissedVocab.map(x => `
+                  <button onclick="Sound.speak('${x.vocab.en.replace(/'/g,"\\'")}')"
+                    class="bg-white hover:bg-amber-100 border border-amber-300 rounded-xl px-2.5 py-1 text-xs font-black text-slate-800 flex items-center gap-1.5">
+                    <span>${x.vocab.icon}</span><span>${x.vocab.en}</span><span class="text-slate-500 font-semibold">(${x.vocab.th})</span><span class="text-rose-600">×${x.count}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+          ${an.topMissedGrammar.length > 0 ? `
+            <div>
+              <div class="text-xs font-extrabold text-amber-900 mb-1.5">หัวข้อไวยากรณ์ที่ยังสับสน:</div>
+              <div class="space-y-1.5">
+                ${an.topMissedGrammar.map(g => `
+                  <div class="bg-white rounded-xl p-2 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-slate-800">📝 ${g.title} <span class="text-rose-600">(พลาด ${g.count} ครั้ง)</span></span>
+                    <button onclick="openStageWarmup(${g.stageNum})" class="px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 font-black">ทบทวนด่าน ${g.stageNum} →</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+
+      <!-- Personalized Advice Box -->
+      <div class="rounded-2xl border-2 border-sky-300 bg-sky-50 p-3.5 space-y-1.5">
+        <div class="font-black text-sm text-sky-950 flex items-center gap-1.5"><span>💡</span><span>คำแนะนำเพื่อการพัฒนาผู้เรียน (Personalized Recommendations)</span></div>
+        <ul class="space-y-1 text-xs text-sky-950 font-semibold">
+          ${an.advice.map(line => `<li>• ${line}</li>`).join('')}
+        </ul>
+      </div>
+
+      <!-- Stage-by-Stage Development Progress Table -->
+      <div class="rounded-2xl border-2 border-slate-200 bg-white p-3.5 space-y-2">
+        <div class="font-black text-sm text-slate-800 flex items-center gap-1.5"><span>📈</span><span>ตารางติดตามพัฒนาการรายด่าน (ครั้งแรก vs ดีที่สุด)</span></div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-slate-500">
+                <th class="py-1.5 pr-2">ด่าน</th>
+                <th class="py-1.5 px-2">คำศัพท์</th>
+                <th class="py-1.5 px-2">ไวยากรณ์</th>
+                <th class="py-1.5 px-2">ครั้งแรก → สูงสุด</th>
+                <th class="py-1.5 px-2">พัฒนาการ</th>
+                <th class="py-1.5 pl-2">ผลรูบริค</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${STAGES.map(st => {
+                const h = STATE.stageHistory[st.num];
+                if (!h) {
+                  return `<tr class="border-b border-slate-100 text-slate-400">
+                    <td class="py-1.5 pr-2 font-bold">${st.icon} ด่าน ${st.num}</td>
+                    <td colspan="5" class="py-1.5 px-2">ยังไม่เริ่มเล่น</td>
+                  </tr>`;
+                }
+                const diff = h.bestPct - h.firstPct;
+                const rub = getRubricForPct(h.bestPct);
+                return `<tr class="border-b border-slate-100">
+                  <td class="py-1.5 pr-2 font-black text-slate-800">${st.icon} ด่าน ${st.num}</td>
+                  <td class="py-1.5 px-2 font-bold text-sky-700">${h.bestVocabPct}%</td>
+                  <td class="py-1.5 px-2 font-bold text-purple-700">${h.bestGramPct}%</td>
+                  <td class="py-1.5 px-2 font-bold">${h.firstPct}% → <span class="text-emerald-700">${h.bestPct}%</span></td>
+                  <td class="py-1.5 px-2 font-black ${diff > 0 ? 'text-emerald-600' : 'text-slate-500'}">${h.attempts >= 2 ? (diff > 0 ? `+${diff}% 📈` : 'คงที่') : 'ครั้งที่ 1'}</td>
+                  <td class="py-1.5 pl-2"><span class="px-2 py-0.5 rounded-full border font-extrabold ${rub.badge}">${rub.short}</span></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+/* =========================================================================
+   11. VOCABULARY & GRAMMAR CODEX + STAGE WARM-UP MODAL
+   ========================================================================= */
+function openCodex(tab = 'all') {
+  Sound.click();
+  const tabs = [
+    { id: 'all', label: 'คำศัพท์ทั้งหมด (28)' },
+    { id: 'seasons', label: '4 ฤดู (4)' },
+    { id: 'seasonal', label: 'กิจกรรมตามฤดู (8)' },
+    { id: 'past', label: 'อดีต Past (8)' },
+    { id: 'vacation', label: 'วันหยุด (8)' },
+    { id: 'grammar', label: '📝 สรุปไวยากรณ์ (10 ด่าน)' },
+  ];
+
+  let contentHtml = '';
+  if (tab === 'grammar') {
+    contentHtml = `
+      <div class="space-y-2.5">
+        ${Object.entries(STAGE_GRAMMAR).map(([num, g]) => `
+          <div class="rounded-2xl border-2 border-purple-200 bg-purple-50/60 p-3.5 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="text-xs font-black bg-purple-600 text-white px-2.5 py-0.5 rounded-full">ด่าน ${num}</span>
+              <span class="text-xs font-bold text-purple-700">${LEARNING_DOMAINS[g.domain].short}</span>
+            </div>
+            <div class="font-black text-sm text-purple-950">${g.title}</div>
+            <div class="text-xs font-mono font-bold bg-white border border-purple-200 rounded-xl px-3 py-1.5 text-indigo-900">${g.formula}</div>
+            <div class="text-xs text-slate-700 font-semibold">${g.explain}</div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <span class="text-xs italic text-slate-600">ตัวอย่าง: “${g.example}”</span>
+              <button onclick="Sound.speak('${g.example.replace(/'/g,"\\'")}')" class="shrink-0 px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold">🔊 ฟัง</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else {
+    const list = tab === 'all' ? VOCAB : VOCAB.filter(v => v.group === tab);
+    contentHtml = `
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        ${list.map(v => `
+          <div class="rounded-2xl border-2 border-slate-200 bg-slate-50/80 p-3 flex items-start gap-3 hover:border-sky-400 transition">
+            <div class="text-3xl bg-white w-12 h-12 rounded-xl shadow-sm border border-slate-200 flex items-center justify-center shrink-0">${v.icon}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1">
+                <div class="font-black text-indigo-900 text-sm">${v.en}</div>
+                <div class="flex gap-1 shrink-0">
+                  <button onclick="Sound.speak('${v.en.replace(/'/g,"\\'")}')" class="px-2 py-0.5 rounded-lg bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-bold">🔊</button>
+                  <button onclick="Sound.speak('${v.en.replace(/'/g,"\\'")}', true)" class="px-1.5 py-0.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold">🐢</button>
+                </div>
+              </div>
+              <div class="text-xs font-bold text-slate-700">${v.th}</div>
+              ${v.base ? `<div class="text-xs text-purple-700 font-semibold mt-0.5">รูปปกติ: ${v.base}</div>` : ''}
+              ${v.past ? `<div class="text-xs text-purple-700 font-semibold mt-0.5">รูปอดีต: ${v.past}</div>` : ''}
+              <div class="text-xs text-slate-500 italic mt-0.5">“${v.example}”</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-3 text-xs text-amber-950">
+        <div class="font-black text-sm mb-1">🌍 เกร็ดความรู้ Did You Know? (หน้า 48)</div>
+        <div>• <b>Northern Hemisphere (ซีกโลกเหนือ)</b>: Summer คือเดือน <b>June, July, August</b></div>
+        <div>• <b>Southern Hemisphere (ซีกโลกใต้)</b>: Summer คือเดือน <b>December, January, February</b></div>
+      </div>
+    `;
+  }
+
+  openModal(`
+    <div class="bg-gradient-to-r from-indigo-600 to-sky-500 text-white p-4 flex items-center justify-between">
+      <div>
+        <h3 class="text-lg font-black flex items-center gap-2"><span>📖</span><span>สมุดคำศัพท์และคู่มือไวยากรณ์ (Unit 6)</span></h3>
+        <p class="text-xs text-sky-100">กดปุ่ม 🔊 เพื่อฟังเสียงอ่านภาษาอังกฤษได้ทุกคำและทุกประโยค!</p>
+      </div>
+      <button onclick="closeModal(); Sound.click()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 font-black text-lg">✕</button>
+    </div>
+    <div class="p-4 space-y-3 max-h-[76vh] overflow-y-auto custom-scroll">
+      <div class="flex gap-1.5 overflow-x-auto pb-1">
+        ${tabs.map(t => `
+          <button onclick="openCodex('${t.id}')" class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap border-2 transition
+            ${tab === t.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'}">
+            ${t.label}
+          </button>
+        `).join('')}
+      </div>
+      ${contentHtml}
+    </div>
+  `);
+}
+
+function openStageWarmup(stageNum) {
+  Sound.click();
+  const st = STAGES[stageNum - 1];
+  const gr = STAGE_GRAMMAR[stageNum];
+  const previewIds = st.vocabIds.length > 12 ? shuffle(st.vocabIds).slice(0, 9) : st.vocabIds;
+  const words = previewIds.map(id => VOCAB_BY_ID[id]).filter(Boolean);
+
+  openModal(`
+    <div class="bg-gradient-to-r ${st.badgeColor} text-white p-4 sm:p-5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="text-4xl bg-white/20 w-14 h-14 rounded-2xl flex items-center justify-center shadow-inner">${st.icon}</div>
+        <div>
+          <div class="text-xs font-extrabold text-white/90">ด่านที่ ${st.num} • ${st.gameType}</div>
+          <h3 class="text-xl font-black">${st.title}</h3>
+        </div>
+      </div>
+      <button onclick="closeModal(); Sound.click()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 font-black text-lg">✕</button>
+    </div>
+
+    <div class="p-4 sm:p-5 space-y-4 max-h-[76vh] overflow-y-auto custom-scroll">
+      <!-- GRAMMAR FOCUS CARD FOR THIS STAGE -->
+      <div class="rounded-2xl bg-purple-50 border-2 border-purple-300 p-3.5 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-black bg-purple-600 text-white px-2.5 py-0.5 rounded-full">📝 ไวยากรณ์ประจำด่าน ${st.num} (Grammar Focus)</span>
+          <button onclick="Sound.speak('${gr.example.replace(/'/g,"\\'")}')" class="px-2.5 py-0.5 rounded-lg bg-white border border-purple-300 text-purple-800 text-xs font-black">🔊 ฟังตัวอย่าง</button>
+        </div>
+        <div class="font-black text-sm text-purple-950">${gr.title}</div>
+        <div class="bg-white rounded-xl px-3 py-2 border border-purple-200 font-mono text-xs sm:text-sm font-black text-indigo-900">
+          ${gr.formula}
+        </div>
+        <div class="text-xs text-slate-700 font-semibold">${gr.explain}</div>
+        <div class="text-xs italic text-purple-800 font-semibold">ตัวอย่าง: “${gr.example}”</div>
+      </div>
+
+      <!-- VOCABULARY PREVIEW FOR THIS STAGE -->
+      <div>
+        <div class="text-xs font-black text-slate-500 mb-2 flex items-center justify-between">
+          <span>📚 คำศัพท์ประจำด่านนี้ (${st.vocabIds.length} คำ${st.vocabIds.length > 12 ? ' • ตัวอย่าง 9 คำ' : ''})</span>
+          <span class="text-indigo-600">แตะการ์ดเพื่อฟังเสียง 🔊</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          ${words.map(v => `
+            <button onclick="Sound.speak('${v.en.replace(/'/g,"\\'")}'); Sound.click()"
+              class="text-left rounded-xl border-2 border-slate-200 hover:border-amber-400 hover:bg-amber-50/70 bg-white p-2.5 transition flex items-center gap-2 shadow-sm">
+              <span class="text-2xl shrink-0">${v.icon}</span>
+              <div class="min-w-0">
+                <div class="font-black text-xs text-indigo-900 leading-tight break-words">${v.en}</div>
+                <div class="text-xs text-slate-600 font-semibold leading-tight mt-0.5">${v.th}</div>
+                ${v.base ? `<div class="text-[11px] text-purple-600 font-bold">← ${v.base}</div>` : ''}
+              </div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+        <div class="text-xs font-bold text-slate-500">🎯 เกณฑ์ผ่านด่านนี้: คะแนนรวม ≥ 60% (⭐)</div>
+        <div class="flex gap-2">
+          <button onclick="closeModal(); Sound.click()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">กลับแผนที่</button>
+          <button onclick="startStage(${st.num})" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black px-6 py-2.5 rounded-2xl text-base flex items-center gap-2">
+            <span>🚀</span><span>เริ่มผจญภัยด่าน ${st.num}!</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  `);
+}
+
+/* =========================================================================
+   12. STAGE SHELL, GRAMMAR GATE (PHASE 2), & RUBRIC VICTORY SUMMARY
+   ========================================================================= */
+function startStage(stageNum) {
+  closeModal();
+  clearStageTimers();
+  Sound.click();
+  STATE.currentStage = stageNum;
+  STATE.stageCombo = 0;
+  STATE.sessionVocabRight = 0;
+  STATE.sessionVocabTotal = 0;
+  STATE.sessionGramRight = 0;
+  STATE.sessionGramTotal = 0;
+  STATE.stageVocabHit = new Set();
+  STATE.stageVocabMiss = new Set();
+  STATE.stageGramMiss = new Set();
+
+  const st = STAGES[stageNum - 1];
+  const root = document.getElementById('appRoot');
+  root.innerHTML = `
+    <div class="space-y-4 anim-pop">
+      <!-- Stage Top Bar -->
+      <div class="adventure-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <button onclick="goToMap()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm px-3 py-1.5 rounded-xl">← แผนที่</button>
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${st.badgeColor} text-white text-2xl flex items-center justify-center shadow">${st.icon}</div>
+          <div>
+            <div class="font-black text-sm sm:text-base text-slate-800">ด่าน ${st.num}: ${st.title}</div>
+            <div id="stagePhaseSub" class="text-xs font-extrabold text-indigo-600">${stageNum === 10 ? 'ศึกบอสใหญ่: คำศัพท์ + ไวยากรณ์' : 'ขั้นที่ 1/2: ภารกิจคำศัพท์ 📚'}</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openStageWarmup(${st.num})" class="btn-3d bg-purple-100 hover:bg-purple-200 text-purple-900 font-extrabold text-xs px-3 py-1.5 rounded-xl">
+            📝 ดูคำศัพท์ & ไวยากรณ์
+          </button>
+          <div id="stageProgressBadge" class="bg-amber-100 border-2 border-amber-300 text-amber-900 font-black text-xs sm:text-sm px-3 py-1 rounded-xl">
+            กำลังโหลด...
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage Game Body -->
+      <div id="stageBody" class="adventure-card rounded-3xl p-4 sm:p-6 bg-gradient-to-br ${st.bgClass} min-h-[420px]"></div>
+    </div>
+  `;
+
+  const runners = {
+    1: runStage1_SeasonSort,
+    2: runStage2_MemoryMatch,
+    3: runStage3_LetterBridge,
+    4: runStage4_BubblePop,
+    5: runStage5_TimePortal,
+    6: runStage6_AudioTreasure,
+    7: runStage7_MysteryCloud,
+    8: runStage8_SentenceTrain,
+    9: runStage9_LightningTF,
+    10: runStage10_BossDragon,
+  };
+  runners[stageNum]();
+}
+
+function setProgressBadge(text) {
+  const el = document.getElementById('stageProgressBadge');
+  if (el) el.textContent = text;
+}
+
+// PHASE 2 OF STAGES 1–9: GRAMMAR GATE (ประตูไวยากรณ์ประจำด่าน!)
+function launchGrammarGate(stageNum, vocabDoneMsg) {
+  clearStageTimers();
+  const gr = STAGE_GRAMMAR[stageNum];
+  if (!gr || !gr.questions || gr.questions.length === 0) {
+    finishStage(stageNum, vocabDoneMsg);
+    return;
+  }
+
+  Sound.spell();
+  const phaseEl = document.getElementById('stagePhaseSub');
+  if (phaseEl) phaseEl.textContent = 'ขั้นที่ 2/2: ประตูไวยากรณ์ประจำด่าน 📝✨';
+
+  let qIdx = 0;
+  let answered = false;
+
+  function renderQ() {
+    answered = false;
+    const q = gr.questions[qIdx];
+    setProgressBadge(`ไวยากรณ์ ${qIdx + 1} / ${gr.questions.length}`);
+    if (!q) {
+      finishStage(stageNum, vocabDoneMsg);
+      return;
+    }
+
+    const opts = shuffle(q.options);
+    const body = document.getElementById('stageBody');
+    body.innerHTML = `
+      <div class="space-y-4 max-w-2xl mx-auto anim-pop">
+        <!-- Grammar Gate Banner -->
+        <div class="rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-violet-600 text-white p-4 shadow-lg border-2 border-amber-300">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-black bg-amber-300 text-amber-950 px-3 py-0.5 rounded-full">🚪 ขั้นที่ 2/2: ประตูไวยากรณ์ด่าน ${stageNum}</span>
+            <span class="text-xs font-bold text-purple-100">ผ่านด่านคำศัพท์แล้ว! พิชิตไวยากรณ์เพื่อเปิดประตู</span>
+          </div>
+          <div class="font-black text-base sm:text-lg mt-1.5">📝 ${gr.title}</div>
+          <div class="mt-1.5 text-xs bg-white/15 rounded-xl px-3 py-1.5 font-mono font-bold text-amber-200 border border-white/20">
+            สูตรช่วยจำ: ${gr.formula}
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="gramCard" class="bg-white rounded-3xl p-5 border-4 border-purple-300 shadow-lg space-y-4">
+          <div class="text-base sm:text-lg font-black text-slate-800 whitespace-pre-line leading-relaxed">
+            ${q.prompt}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${opts.map((opt, oi) => `
+              <button id="gOpt_${oi}" onclick="answerGramGate(${oi}, event)"
+                class="btn-3d bg-purple-50 hover:bg-amber-100 border-2 border-purple-200 hover:border-amber-400 rounded-2xl p-3.5 text-left font-black text-sm sm:text-base text-slate-800 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-purple-600 text-white text-xs flex items-center justify-center shrink-0">${['A','B','C','D'][oi]}</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="gramFeedback" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold"></div>
+        </div>
+      </div>
+    `;
+
+    window.answerGramGate = (oi, ev) => {
+      if (answered) return;
+      const picked = opts[oi];
+      const fb = document.getElementById('gramFeedback');
+      const btn = document.getElementById(`gOpt_${oi}`);
+
+      if (picked === q.answer) {
+        answered = true;
+        recordGrammar(gr.key, stageNum, gr.domain, gr.title, true, ev);
+        if (btn) btn.classList.add('!bg-emerald-500', '!text-white', '!border-emerald-600');
+        fb.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-bold bg-emerald-50 border-2 border-emerald-300 text-emerald-900 anim-pop';
+        fb.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>✅ <b>ถูกต้อง!</b> ${q.tip}</div>
+            <button onclick="nextGramQ()" class="btn-3d bg-emerald-600 text-white px-4 py-1.5 rounded-xl font-black text-xs shrink-0">
+              ${qIdx + 1 < gr.questions.length ? 'ข้อถัดไป →' : 'สรุปผลด่านนี้ 🏆'}
+            </button>
+          </div>
+        `;
+      } else {
+        recordGrammar(gr.key, stageNum, gr.domain, gr.title, false, ev);
+        if (btn) {
+          btn.classList.add('anim-shake', '!bg-rose-100', '!border-rose-400');
+          btn.disabled = true;
+        }
+        fb.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-bold bg-amber-50 border-2 border-amber-300 text-amber-950 anim-pop';
+        fb.innerHTML = `💡 <b>คำใบ้ไวยากรณ์:</b> ${q.tip} — ลองเลือกคำตอบที่ถูกต้องอีกครั้งนะ!`;
+      }
+    };
+
+    window.nextGramQ = () => {
+      Sound.click();
+      qIdx++;
+      renderQ();
+    };
+  }
+
+  renderQ();
+}
+
+function finishStage(stageNum, customSubtitle = '') {
+  clearStageTimers();
+
+  const vocabPct = STATE.sessionVocabTotal > 0 ? Math.round((STATE.sessionVocabRight / STATE.sessionVocabTotal) * 100) : 100;
+  const gramPct  = STATE.sessionGramTotal > 0  ? Math.round((STATE.sessionGramRight / STATE.sessionGramTotal) * 100) : 100;
+  const totalRight = STATE.sessionVocabRight + STATE.sessionGramRight;
+  const totalQ     = STATE.sessionVocabTotal + STATE.sessionGramTotal;
+  const totalPct   = totalQ > 0 ? Math.round((totalRight / totalQ) * 100) : 100;
+
+  const rubric = getRubricForPct(totalPct);
+  const stars = rubric.stars;
+  const bonusGems = stars * 15;
+  STATE.gems += bonusGems;
+  STATE.stars[stageNum] = Math.max(STATE.stars[stageNum] || 0, stars);
+
+  // Update Stage Development History
+  const prev = STATE.stageHistory[stageNum];
+  const prevBest = prev ? prev.bestPct : null;
+  if (!prev) {
+    STATE.stageHistory[stageNum] = {
+      attempts: 1,
+      firstPct: totalPct,
+      lastPct: totalPct,
+      bestPct: totalPct,
+      bestVocabPct: vocabPct,
+      bestGramPct: gramPct,
+      passed: rubric.passed
+    };
+  } else {
+    prev.attempts++;
+    prev.lastPct = totalPct;
+    prev.bestPct = Math.max(prev.bestPct, totalPct);
+    prev.bestVocabPct = Math.max(prev.bestVocabPct, vocabPct);
+    prev.bestGramPct = Math.max(prev.bestGramPct, gramPct);
+    prev.passed = prev.passed || rubric.passed;
+  }
+  saveProgress();
+  updateHud();
+
+  if (rubric.passed) {
+    Sound.victory();
+    FX.confetti();
+  } else {
+    Sound.tone(330, 0.2, 'triangle', 0.14);
+  }
+
+  const st = STAGES[stageNum - 1];
+  const gr = STAGE_GRAMMAR[stageNum];
+  const practiced = Array.from(new Set([...STATE.stageVocabHit, ...STATE.stageVocabMiss])).slice(0, 6);
+  const nextNum = stageNum < 10 ? stageNum + 1 : null;
+
+  // Immediate personalized micro-feedback for this stage
+  let microTip = '';
+  if (vocabPct >= 80 && gramPct >= 80) {
+    microTip = 'สุดยอด! ทำได้ดีทั้งด้านคำศัพท์และไวยากรณ์พร้อมลุยด่านต่อไปได้เลย 🌟';
+  } else if (vocabPct < gramPct) {
+    microTip = 'ไวยากรณ์ดีมาก! แนะนำทบทวนคำศัพท์ที่ทำเครื่องหมาย 🔄 เพิ่มเติมอีกนิดจะเป๊ะเต็ม 100% เลยครับ';
+  } else if (gramPct < vocabPct) {
+    microTip = `คำศัพท์แม่นมาก! แนะนำทบทวนสูตรไวยากรณ์ “${gr.formula}” เพื่อเสริมความมั่นใจด้านไวยากรณ์ครับ`;
+  } else {
+    microTip = 'ลองอ่านการ์ดคำศัพท์และสูตรไวยากรณ์ก่อนเริ่มด่านอีกครั้ง จะช่วยเพิ่มคะแนนได้อีกเยอะเลย!';
+  }
+
+  const growthBadge = prevBest !== null && totalPct > prevBest
+    ? `<span class="inline-block bg-emerald-400 text-emerald-950 px-2.5 py-0.5 rounded-full text-xs font-black">📈 พัฒนาขึ้น +${totalPct - prevBest}% จากสถิติเดิม!</span>`
+    : '';
+
+  openModal(`
+    <div class="bg-gradient-to-r ${rubric.passed ? 'from-amber-400 via-orange-400 to-rose-400' : 'from-slate-600 via-indigo-600 to-purple-600'} text-white p-5 text-center">
+      <div class="text-5xl mb-1 anim-float">${rubric.passed ? (stageNum === 10 ? '👑🏆' : '🎉✨') : '💪📖'}</div>
+      <h3 class="text-2xl font-black drop-shadow">
+        ${rubric.passed ? (stageNum === 10 ? 'พิชิตปราสาท 4 ฤดูสำเร็จ!!' : `ผ่านเกณฑ์ด่าน ${stageNum}: ${st.title}!`) : `จบรอบด่าน ${stageNum} (ยังไม่ถึงเกณฑ์ 60%)`}
+      </h3>
+      <p class="text-sm font-bold text-white/90 mt-0.5">${customSubtitle || 'สรุปผลการประเมินตามเกณฑ์รูบริค'}</p>
+      <div class="flex justify-center gap-2 text-4xl mt-2.5">
+        ${[1,2,3].map(k => `<span class="${k <= stars ? 'scale-110' : 'opacity-25 grayscale'}">⭐</span>`).join('')}
+      </div>
+      <div class="mt-2 flex flex-wrap justify-center items-center gap-2">
+        <span class="bg-white/25 px-3.5 py-1 rounded-full text-xs sm:text-sm font-black">
+          คะแนนรวม ${totalPct}% • ระดับ ${rubric.level}: ${rubric.short}
+        </span>
+        ${bonusGems > 0 ? `<span class="bg-white/25 px-3 py-1 rounded-full text-xs sm:text-sm font-black">+${bonusGems} 💎</span>` : ''}
+        ${growthBadge}
+      </div>
+    </div>
+
+    <div class="p-4 sm:p-5 space-y-3.5 max-h-[62vh] overflow-y-auto custom-scroll">
+      <!-- Vocab vs Grammar Breakdown -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="rounded-2xl p-3 bg-sky-50 border-2 border-sky-200 text-center">
+          <div class="text-xs font-extrabold text-sky-700">📚 ด้านคำศัพท์</div>
+          <div class="text-2xl font-black text-sky-950">${vocabPct}%</div>
+          <div class="text-xs text-sky-700 font-semibold">ถูก ${STATE.sessionVocabRight}/${STATE.sessionVocabTotal} ครั้ง</div>
+        </div>
+        <div class="rounded-2xl p-3 bg-purple-50 border-2 border-purple-200 text-center">
+          <div class="text-xs font-extrabold text-purple-700">📝 ด้านไวยากรณ์</div>
+          <div class="text-2xl font-black text-purple-950">${gramPct}%</div>
+          <div class="text-xs text-purple-700 font-semibold">ถูก ${STATE.sessionGramRight}/${STATE.sessionGramTotal} ครั้ง</div>
+        </div>
+      </div>
+
+      <!-- Personalized Micro Advice -->
+      <div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-3 text-xs sm:text-sm text-amber-950 font-bold flex items-start gap-2">
+        <span class="text-lg">💡</span>
+        <div><b>คำแนะนำจากครูแมวนักผจญภัย:</b> ${microTip}</div>
+      </div>
+
+      <!-- Vocab Review Summary -->
+      ${practiced.length > 0 ? `
+        <div>
+          <div class="text-xs font-black text-slate-500 mb-1.5">📌 คำศัพท์ที่ฝึกในด่านนี้ (แตะฟังเสียง 🔊)</div>
+          <div class="grid grid-cols-2 gap-2">
+            ${practiced.map(id => {
+              const v = VOCAB_BY_ID[id];
+              if (!v) return '';
+              const missed = STATE.stageVocabMiss.has(id);
+              return `
+                <button onclick="Sound.speak('${v.en.replace(/'/g,"\\'")}')"
+                  class="text-left p-2 rounded-xl border-2 ${missed ? 'bg-amber-50 border-amber-300' : 'bg-emerald-50 border-emerald-300'} flex items-center gap-2">
+                  <span class="text-xl">${v.icon}</span>
+                  <div class="min-w-0">
+                    <div class="font-black text-xs text-slate-800 truncate">${v.en}</div>
+                    <div class="text-xs text-slate-600 truncate">${v.th} ${missed ? '🔄 ทวนเพิ่ม' : '✅'}</div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap justify-center gap-2 pt-2">
+        <button onclick="goToMap()" class="btn-3d bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold px-4 py-2.5 rounded-2xl text-xs sm:text-sm">🗺️ แผนที่</button>
+        <button onclick="openAnalyticsReport()" class="btn-3d bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-extrabold px-4 py-2.5 rounded-2xl text-xs sm:text-sm">📊 วิเคราะห์ผู้เรียน</button>
+        <button onclick="startStage(${stageNum})" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-extrabold px-4 py-2.5 rounded-2xl text-xs sm:text-sm">↻ เล่นซ้ำพัฒนาคะแนน</button>
+        ${nextNum ? `
+          <button onclick="openStageWarmup(${nextNum})" class="btn-3d bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black px-5 py-2.5 rounded-2xl text-xs sm:text-sm">
+            🚀 ด่านถัดไป (ด่าน ${nextNum}) →
+          </button>
+        ` : ''}
+      </div>
+    </div>
+  `);
+}
+
+/* =========================================================================
+   STAGE 1: หอคอย 4 ฤดู (Season Sorting + Why/Because Grammar Gate)
+   ========================================================================= */
+function runStage1_SeasonSort() {
+  const items = shuffle(VOCAB.filter(v => v.group === 'seasonal'));
+  let idx = 0;
+  const sorted = { winter: [], spring: [], summer: [], fall: [] };
+
+  function render() {
+    setProgressBadge(`คำศัพท์ ${idx} / ${items.length}`);
+    const body = document.getElementById('stageBody');
+    const cur = items[idx];
+    if (!cur) { launchGrammarGate(1, 'จัดกิจกรรมครบ 4 ฤดูและผ่านไวยากรณ์ Why/Because!'); return; }
+
+    body.innerHTML = `
+      <div class="space-y-5">
+        <div class="text-center">
+          <div class="inline-block bg-white/85 px-4 py-1 rounded-full text-xs font-extrabold text-sky-800 border border-sky-200 mb-3">
+            🎯 กิจกรรมนี้เหมาะกับฤดูไหน? เลือกประตูฤดูด้านล่าง!
+          </div>
+          <div id="s1Card" class="mx-auto max-w-md bg-white rounded-3xl p-5 border-4 border-amber-300 shadow-xl anim-pop">
+            <div class="text-6xl mb-2">${cur.icon}</div>
+            <div class="flex items-center justify-center gap-2">
+              <span class="text-2xl font-black text-indigo-900">${cur.en}</span>
+              <button onclick="Sound.speak('${cur.en}')" class="w-9 h-9 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-700 text-lg">🔊</button>
+            </div>
+            <div class="text-base font-bold text-slate-600 mt-1">${cur.th}</div>
+            <div class="text-xs text-slate-400 mt-1">คำใบ้: ${cur.hint}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          ${Object.entries(SEASONS_META).map(([key, s]) => `
+            <button onclick="pickSeason1('${key}', event)"
+              class="btn-3d rounded-2xl p-3.5 bg-gradient-to-br ${s.color} text-white text-center border-2 border-white/70 flex flex-col items-center gap-1">
+              <span class="text-4xl">${s.icon}</span>
+              <span class="font-black text-base capitalize">${s.en}</span>
+              <span class="text-xs font-bold text-white/90">${s.th}</span>
+              <div class="mt-1.5 flex flex-wrap justify-center gap-1 min-h-[24px]">
+                ${sorted[key].map(v => `<span class="bg-white/25 rounded-full px-1.5 py-0.5 text-xs">${v.icon}</span>`).join('')}
+              </div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    Sound.speak(cur.en);
+  }
+
+  window.pickSeason1 = (seasonKey, ev) => {
+    const cur = items[idx]; if (!cur) return;
+    if (cur.season === seasonKey) {
+      recordVocab(cur.id, true, ev); sorted[seasonKey].push(cur); idx++; render();
+    } else {
+      recordVocab(cur.id, false, ev);
+      const card = document.getElementById('s1Card');
+      if (card) { card.classList.remove('anim-shake'); void card.offsetWidth; card.classList.add('anim-shake'); }
+    }
+  };
+  render();
+}
+
+/* =========================================================================
+   STAGE 2: ป่าจับคู่การ์ดมหัศจรรย์ (Memory Match + love/hate Grammar Gate)
+   ========================================================================= */
+function runStage2_MemoryMatch() {
+  const chosen = shuffle(VOCAB.filter(v => v.group === 'seasonal')).slice(0, 6);
+  const deck = shuffle([
+    ...chosen.map(v => ({ uid: v.id + '_en', pairId: v.id, type: 'en', label: v.en, icon: v.icon })),
+    ...chosen.map(v => ({ uid: v.id + '_th', pairId: v.id, type: 'th', label: v.th, icon: v.icon })),
+  ]);
+  let flipped = [], matchedPairs = 0, locked = false;
+
+  function render() {
+    setProgressBadge(`จับคู่ ${matchedPairs} / ${chosen.length}`);
+    document.getElementById('stageBody').innerHTML = `
+      <div class="space-y-4">
+        <div class="text-center text-sm font-extrabold text-emerald-900 bg-white/85 rounded-2xl py-2 px-4 border border-emerald-200">
+          🃏 พลิกการ์ดจับคู่ <b>คำศัพท์ภาษาอังกฤษ</b> กับ <b>ความหมายภาษาไทย</b> ให้ครบ ${chosen.length} คู่!
+        </div>
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3.5 max-w-2xl mx-auto">
+          ${deck.map((c, i) => `
+            <div id="memCard_${i}" onclick="flipCard2(${i}, event)" class="flip-card h-28 sm:h-32 cursor-pointer">
+              <div class="flip-inner">
+                <div class="flip-face bg-gradient-to-br from-emerald-500 to-teal-600 text-white border-[3px] border-white shadow-md hover:brightness-105">
+                  <div class="text-3xl">🌿</div>
+                  <div class="text-xs font-black mt-1 opacity-90">UNIT 6</div>
+                </div>
+                <div class="flip-face flip-back ${c.type === 'en' ? 'bg-indigo-50 border-[3px] border-indigo-400' : 'bg-amber-50 border-[3px] border-amber-400'} shadow-md">
+                  <div class="text-2xl sm:text-3xl mb-1">${c.icon}</div>
+                  <div class="font-black text-xs sm:text-sm leading-tight ${c.type === 'en' ? 'text-indigo-900' : 'text-amber-950'}">${c.label}</div>
+                  <div class="text-[11px] font-bold mt-0.5 ${c.type === 'en' ? 'text-indigo-500' : 'text-amber-600'}">${c.type === 'en' ? 'EN 🇬🇧' : 'TH 🇹🇭'}</div>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  window.flipCard2 = (idx, ev) => {
+    if (locked) return;
+    const el = document.getElementById(`memCard_${idx}`);
+    if (!el || el.classList.contains('flipped') || el.classList.contains('matched')) return;
+    Sound.flip(); el.classList.add('flipped');
+    const card = deck[idx];
+    if (card.type === 'en') Sound.speak(card.label);
+    flipped.push({ idx, card, el });
+
+    if (flipped.length === 2) {
+      locked = true;
+      const [a, b] = flipped;
+      if (a.card.pairId === b.card.pairId && a.card.type !== b.card.type) {
+        addTimeout(() => {
+          a.el.classList.add('matched'); b.el.classList.add('matched');
+          matchedPairs++; recordVocab(a.card.pairId, true, ev);
+          setProgressBadge(`จับคู่ ${matchedPairs} / ${chosen.length}`);
+          flipped = []; locked = false;
+          if (matchedPairs === chosen.length) addTimeout(() => launchGrammarGate(2, 'จับคู่คำศัพท์และผ่านไวยากรณ์ love/hate สำเร็จ!'), 500);
+        }, 320);
+      } else {
+        addTimeout(() => {
+          recordVocab(a.card.pairId, false, ev);
+          a.el.classList.remove('flipped'); b.el.classList.remove('flipped');
+          flipped = []; locked = false;
+        }, 780);
+      }
+    }
+  };
+  render();
+}
+
+/* =========================================================================
+   STAGE 3: สะพานสะกดคำข้ามแม่น้ำ (Spelling + Let's go Grammar Gate)
+   ========================================================================= */
+function runStage3_LetterBridge() {
+  const words = [
+    { id: 'skiing', target: 'skiing', th: 'เล่นสกี', icon: '⛷️' },
+    { id: 'camping', target: 'camping', th: 'ตั้งแคมป์', icon: '⛺' },
+    { id: 'winter', target: 'winter', th: 'ฤดูหนาว', icon: '❄️' },
+    { id: 'spring', target: 'spring', th: 'ฤดูใบไม้ผลิ', icon: '🌸' },
+    { id: 'go_surfing', target: 'surfing', th: 'เล่นเซิร์ฟ / โต้คลื่น', icon: '🏄' },
+    { id: 'waterskiing', target: 'waterskiing', th: 'เล่นสกีน้ำ', icon: '🚤' },
+  ];
+  let idx = 0, tiles = [], chosenIdx = [];
+
+  function loadWord() {
+    const w = words[idx];
+    if (!w) { launchGrammarGate(3, 'สะกดคำศัพท์สร้างสะพานและผ่านไวยากรณ์ Let’s go!'); return; }
+    tiles = shuffle(w.target.split('').map((ch, i) => ({ ch, i })));
+    chosenIdx = [];
+    render(); Sound.speak(w.target);
+  }
+
+  function render() {
+    const w = words[idx];
+    setProgressBadge(`สะพาน ${idx + 1} / ${words.length}`);
+    document.getElementById('stageBody').innerHTML = `
+      <div class="space-y-5 max-w-xl mx-auto text-center">
+        <div class="bg-sky-200/80 border-2 border-sky-300 rounded-2xl p-3">
+          <div class="flex items-center justify-between text-xs font-extrabold text-sky-900 mb-2">
+            <span>🐱 เจ้าเหมียวนักผจญภัย</span><span>🏝️ ฝั่งตรงข้าม</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${words.map((_, k) => `<div class="flex-1 h-4 rounded-md ${k < idx ? 'bg-amber-600 shadow' : (k === idx ? 'bg-amber-300 animate-pulse border-2 border-amber-600' : 'bg-sky-300/60 border border-dashed border-sky-500')}"></div>`).join('')}
+          </div>
+        </div>
+        <div id="s3Card" class="bg-white rounded-3xl p-5 border-4 border-amber-300 shadow-lg space-y-2">
+          <div class="text-5xl">${w.icon}</div>
+          <div class="text-xl font-black text-slate-800">${w.th}</div>
+          <div class="flex justify-center gap-2">
+            <button onclick="Sound.speak('${w.target}')" class="btn-3d bg-sky-100 text-sky-800 text-xs font-extrabold px-3 py-1.5 rounded-xl">🔊 ฟังเสียง</button>
+            <button onclick="hintLetter3()" class="btn-3d bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1.5 rounded-xl">💡 ขอตัวอักษรใบ้</button>
+          </div>
+          <div class="flex flex-wrap justify-center gap-1.5 pt-3">
+            ${w.target.split('').map((_, sIdx) => {
+              const ti = chosenIdx[sIdx]; const letter = ti !== undefined ? tiles[ti].ch : '';
+              return `<button onclick="removeLetter3(${sIdx})" class="w-10 h-12 rounded-xl text-xl font-black uppercase border-b-4 transition ${letter ? 'bg-emerald-500 text-white border-emerald-700 shadow' : 'bg-slate-100 text-slate-300 border-slate-300'}">${letter || '_'}</button>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-2">
+          ${tiles.map((t, ti) => {
+            const used = chosenIdx.includes(ti);
+            return `<button ${used ? 'disabled' : `onclick="pickLetter3(${ti}, event)"`} class="w-11 h-12 rounded-xl text-xl font-black uppercase transition ${used ? 'bg-slate-200 text-slate-400 opacity-35 scale-90' : 'btn-3d bg-white hover:bg-amber-100 text-indigo-900 border-2 border-indigo-200'}">${t.ch}</button>`;
+          }).join('')}
+        </div>
+        <button onclick="clearLetters3()" class="px-4 py-1.5 rounded-xl bg-white/80 text-slate-600 text-xs font-extrabold border border-slate-300">ล้างตัวอักษร ↻</button>
+      </div>
+    `;
+  }
+
+  window.pickLetter3 = (ti, ev) => {
+    const w = words[idx];
+    if (chosenIdx.includes(ti) || chosenIdx.length >= w.target.length) return;
+    Sound.click(); chosenIdx.push(ti);
+    if (chosenIdx.length === w.target.length) {
+      const attempt = chosenIdx.map(k => tiles[k].ch).join('');
+      if (attempt === w.target) { recordVocab(w.id, true, ev); render(); addTimeout(() => { idx++; loadWord(); }, 500); }
+      else { recordVocab(w.id, false, ev); render(); document.getElementById('s3Card')?.classList.add('anim-shake'); addTimeout(() => { chosenIdx = []; render(); }, 620); }
+    } else render();
+  };
+  window.removeLetter3 = (s) => { if (s < chosenIdx.length) { Sound.click(); chosenIdx.splice(s, 1); render(); } };
+  window.clearLetters3 = () => { Sound.click(); chosenIdx = []; render(); };
+  window.hintLetter3 = () => {
+    const w = words[idx]; if (chosenIdx.length >= w.target.length) return;
+    const ch = w.target[chosenIdx.length];
+    const ti = tiles.findIndex((t, i) => t.ch === ch && !chosenIdx.includes(i));
+    if (ti !== -1) window.pickLetter3(ti);
+  };
+  loadWord();
+}
+
+/* =========================================================================
+   STAGE 4: อ่าวตักฟองคำศัพท์อดีต (Bubble Pop + Past Question Grammar Gate)
+   ========================================================================= */
+function runStage4_BubblePop() {
+  const pool = shuffle(VOCAB.filter(v => v.group === 'past')).slice(0, 6);
+  let targetIdx = 0, bubbles = [], nextBid = 1;
+
+  document.getElementById('stageBody').innerHTML = `
+    <div class="space-y-3">
+      <div class="bg-white rounded-2xl p-3.5 border-[3px] border-cyan-300 shadow flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div id="b4Icon" class="text-4xl bg-cyan-50 w-14 h-14 rounded-2xl flex items-center justify-center border-2 border-cyan-200">🫧</div>
+          <div>
+            <div class="text-xs font-extrabold text-cyan-700">🎯 จิ้มฟองสบู่ Past Tense ที่ตรงกับความหมายนี้!</div>
+            <div id="b4Thai" class="text-lg sm:text-xl font-black text-slate-800">...</div>
+            <div id="b4Hint" class="text-xs text-slate-500"></div>
+          </div>
+        </div>
+        <button onclick="speakTarget4()" class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-xs px-3 py-2 rounded-xl">🔊 ฟังเสียงใบ้</button>
+      </div>
+      <div id="bubbleArena" class="relative w-full h-[350px] rounded-3xl overflow-hidden border-4 border-white shadow-inner"
+           style="background: linear-gradient(180deg, #38bdf8 0%, #0284c7 55%, #0369a1 100%);">
+        <div class="pointer-events-none absolute bottom-0 inset-x-0 h-10 bg-amber-200/80 border-t-4 border-amber-300 flex items-center justify-around text-xl">
+          <span>🐚</span><span>🦀</span><span>🪸</span><span>⭐</span><span>🐠</span>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const arena = document.getElementById('bubbleArena');
+  const palette = [
+    'linear-gradient(135deg, rgba(254,240,138,0.92), rgba(251,191,36,0.9))',
+    'linear-gradient(135deg, rgba(167,243,208,0.92), rgba(16,185,129,0.9))',
+    'linear-gradient(135deg, rgba(251,207,232,0.92), rgba(244,114,182,0.9))',
+    'linear-gradient(135deg, rgba(224,231,255,0.94), rgba(129,140,248,0.9))',
+  ];
+
+  function updatePrompt() {
+    const cur = pool[targetIdx];
+    setProgressBadge(`ตักฟอง ${targetIdx} / ${pool.length}`);
+    if (!cur) { launchGrammarGate(4, 'ตักฟอง Past Tense และผ่านไวยากรณ์ What did you do?!'); return; }
+    document.getElementById('b4Icon').textContent = cur.icon;
+    document.getElementById('b4Thai').textContent = cur.th;
+    document.getElementById('b4Hint').textContent = `รูปปกติ: ${cur.base}`;
+    bubbles.forEach(item => item.el.remove()); bubbles = [];
+    const wave = shuffle([cur, ...shuffle(VOCAB.filter(v => v.group === 'past' && v.id !== cur.id)).slice(0, 3)]);
+    [6, 28, 52, 72].forEach((col, i) => {
+      const v = wave[i], bid = nextBid++;
+      const el = document.createElement('button');
+      el.className = 'bubble-item px-4 py-3 text-slate-900 font-black text-xs sm:text-sm text-center flex items-center gap-1.5 border-2 border-white/80';
+      el.style.background = palette[bid % palette.length];
+      el.style.minWidth = '132px'; el.style.maxWidth = '190px';
+      el.innerHTML = `<span class="text-lg">🫧</span><span class="leading-tight">${v.en}</span>`;
+      const b = { bid, vocab: v, el, x: col, y: 250 + i * 30, vy: 0.44 + Math.random()*0.32, wobble: Math.random()*6, wobbleSpd: 0.03 };
+      el.onclick = (ev) => {
+        const nowCur = pool[targetIdx]; if (!nowCur) return;
+        Sound.pop();
+        if (v.id === nowCur.id) {
+          Sound.speak(nowCur.en); recordVocab(nowCur.id, true, ev);
+          bubbles.forEach(it => it.el.remove()); bubbles = []; targetIdx++; addTimeout(updatePrompt, 320);
+        } else {
+          recordVocab(nowCur.id, false, ev); el.remove(); bubbles = bubbles.filter(it => it.bid !== bid);
+        }
+      };
+      arena.appendChild(el); bubbles.push(b);
+    });
+  }
+  window.speakTarget4 = () => { const c = pool[targetIdx]; if (c) Sound.speak(c.en); };
+
+  function tick() {
+    if (STATE.currentStage !== 4 || !document.getElementById('bubbleArena')) return;
+    const w = arena.clientWidth || 600;
+    bubbles.forEach(b => {
+      b.y -= b.vy; b.wobble += b.wobbleSpd; if (b.y < -55) b.y = 340;
+      b.el.style.left = `${Math.max(8, Math.min(w - 175, (b.x/100)*w + Math.sin(b.wobble)*14))}px`;
+      b.el.style.top = `${b.y}px`;
+    });
+    STATE.activeRafs = [requestAnimationFrame(tick)];
+  }
+  updatePrompt(); tick();
+}
+
+/* =========================================================================
+   STAGE 5: ประตูย้อนเวลา (V1 ↔ V2 + Regular/Irregular Grammar Gate)
+   ========================================================================= */
+function runStage5_TimePortal() {
+  const allPast = VOCAB.filter(v => v.group === 'past');
+  const rounds = [allPast.slice(0, 4), allPast.slice(4, 8)];
+  let roundIdx = 0, selectedLeft = null, matchedIds = new Set(), leftOrder = [], rightOrder = [];
+
+  function initRound() {
+    if (roundIdx >= rounds.length) { launchGrammarGate(5, 'เชื่อมโยง V1↔V2 ครบ 8 คู่และผ่านไวยากรณ์ Regular/Irregular!'); return; }
+    leftOrder = shuffle(rounds[roundIdx]); rightOrder = shuffle(rounds[roundIdx]);
+    selectedLeft = null; matchedIds = new Set(); render();
+  }
+
+  function render() {
+    const items = rounds[roundIdx];
+    setProgressBadge(`รอบ ${roundIdx + 1}/2 • ${matchedIds.size}/${items.length}`);
+    document.getElementById('stageBody').innerHTML = `
+      <div class="space-y-4">
+        <div class="bg-white/90 rounded-2xl p-3 border-2 border-violet-300 text-center text-sm font-extrabold text-violet-950">
+          ⏳ แตะคำกริยา <span class="text-sky-700">รูปปกติ (ฝั่งซ้าย)</span> แล้วแตะ <span class="text-purple-700">รูปอดีต Past Tense (ฝั่งขวา)</span> ที่คู่กัน!
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-2.5">
+            <div class="text-xs font-black text-sky-800 bg-sky-100 px-3 py-1 rounded-full inline-block">🌟 รูปปกติ (V1 Base)</div>
+            ${leftOrder.map(v => {
+              const done = matchedIds.has(v.id), active = selectedLeft === v.id;
+              return `<button ${done ? 'disabled' : `onclick="selectLeft5('${v.id}')"`} class="w-full text-left p-3.5 rounded-2xl border-[3px] transition flex items-center justify-between gap-2 ${done ? 'bg-emerald-100 border-emerald-400 text-emerald-900 opacity-75' : active ? 'bg-sky-500 text-white border-amber-300 ring-4 ring-amber-300 shadow-lg' : 'btn-3d bg-white hover:bg-sky-50 border-sky-200 text-slate-800'}">
+                <div class="flex items-center gap-2.5"><span class="text-2xl">${v.icon}</span><div><div class="font-black text-sm sm:text-base">${v.base}</div><div class="text-xs ${active ? 'text-sky-100' : 'text-slate-500'} font-bold">${v.th}</div></div></div>
+                <span class="text-lg">${done ? '✅' : (active ? '👉' : '⚡')}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          <div class="space-y-2.5">
+            <div class="text-xs font-black text-purple-800 bg-purple-100 px-3 py-1 rounded-full inline-block">⏳ รูปอดีต (V2 Past Tense)</div>
+            ${rightOrder.map(v => {
+              const done = matchedIds.has(v.id);
+              return `<button id="r5_${v.id}" ${done ? 'disabled' : `onclick="selectRight5('${v.id}', event)"`} class="w-full text-left p-3.5 rounded-2xl border-[3px] transition flex items-center justify-between gap-2 ${done ? 'bg-emerald-100 border-emerald-400 text-emerald-900 opacity-75' : 'btn-3d bg-white hover:bg-purple-50 border-purple-200 text-purple-950'}">
+                <div class="font-black text-sm sm:text-base">${v.en}</div><span class="text-lg">${done ? '✅' : '🔮'}</span>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  window.selectLeft5 = (id) => { Sound.click(); selectedLeft = id; Sound.speak(VOCAB_BY_ID[id].base); render(); };
+  window.selectRight5 = (id, ev) => {
+    if (!selectedLeft) { FX.floatText('เลือกฝั่งซ้ายก่อนนะ 👈', ev.clientX - 60, ev.clientY - 20, '#7c3aed'); return; }
+    if (selectedLeft === id) {
+      matchedIds.add(id); Sound.speak(VOCAB_BY_ID[id].en); recordVocab(id, true, ev); selectedLeft = null; render();
+      if (matchedIds.size === rounds[roundIdx].length) addTimeout(() => { roundIdx++; initRound(); }, 550);
+    } else {
+      recordVocab(selectedLeft, false, ev); document.getElementById(`r5_${id}`)?.classList.add('anim-shake');
+      selectedLeft = null; addTimeout(render, 420);
+    }
+  };
+  initRound();
+}
+
+/* =========================================================================
+   STAGE 6: เกาะสมบัติสายลับฟังเสียง (Audio Treasure + will probably Gate)
+   ========================================================================= */
+function runStage6_AudioTreasure() {
+  const pool = shuffle(VOCAB.filter(v => v.group === 'vacation')).slice(0, 6);
+  let idx = 0;
+
+  function render() {
+    setProgressBadge(`หีบสมบัติ ${idx + 1} / ${pool.length}`);
+    const cur = pool[idx];
+    if (!cur) { launchGrammarGate(6, 'เปิดหีบสมบัติฟังเสียงและผ่านไวยากรณ์ will probably!'); return; }
+    const choices = shuffle([cur, ...shuffle(VOCAB.filter(v => v.group === 'vacation' && v.id !== cur.id)).slice(0, 3)]);
+    document.getElementById('stageBody').innerHTML = `
+      <div class="space-y-5 max-w-2xl mx-auto">
+        <div class="bg-white rounded-3xl p-5 border-4 border-amber-300 shadow-lg text-center space-y-3">
+          <div class="text-xs font-black text-amber-700 bg-amber-100 inline-block px-3 py-1 rounded-full">🦜 ฟังเสียงภาษาอังกฤษแล้วเลือกเปิดหีบสมบัติที่ตรงกัน!</div>
+          <div class="flex flex-wrap justify-center gap-3 pt-1">
+            <button onclick="Sound.speak('${cur.en}')" class="btn-3d bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-black px-6 py-3.5 rounded-2xl text-base flex items-center gap-2"><span class="text-2xl">🔊</span><span>ฟังเสียงคำศัพท์</span></button>
+            <button onclick="Sound.speak('${cur.en}', true)" class="btn-3d bg-emerald-500 text-white font-extrabold px-4 py-3.5 rounded-2xl text-sm flex items-center gap-1.5"><span>🐢</span><span>ฟังช้าๆ</span></button>
+          </div>
+          <div>
+            <button id="btnShowClue6" onclick="document.getElementById('clueBox6').classList.remove('hidden'); this.classList.add('hidden')" class="text-xs text-slate-500 hover:text-indigo-600 underline font-bold">ไม่ได้ยินเสียง? กดดูคำใบ้ภาษาไทย 💡</button>
+            <div id="clueBox6" class="hidden mt-2 text-sm font-black text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl py-1.5 px-3">คำใบ้: ${cur.hint} (${cur.th})</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${choices.map(c => `
+            <button id="chest6_${c.id}" onclick="openChest6('${c.id}', event)" class="btn-3d bg-gradient-to-br from-amber-50 to-yellow-100 hover:from-amber-100 hover:to-yellow-200 border-[3px] border-amber-400 rounded-2xl p-4 text-left flex items-center gap-3.5">
+              <div class="w-14 h-14 rounded-2xl bg-amber-400/30 border-2 border-amber-400 flex items-center justify-center text-3xl shrink-0">${c.icon}</div>
+              <div><div class="font-black text-base text-amber-950">${c.en}</div><div class="text-xs font-bold text-amber-800/90 mt-0.5">${c.th}</div></div>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    addTimeout(() => Sound.speak(cur.en), 220);
+  }
+  window.openChest6 = (id, ev) => {
+    const cur = pool[idx]; if (!cur) return;
+    if (id === cur.id) { recordVocab(cur.id, true, ev); idx++; addTimeout(render, 380); }
+    else { recordVocab(cur.id, false, ev); document.getElementById(`chest6_${id}`)?.classList.add('anim-shake'); }
+  };
+  render();
+}
+
+/* =========================================================================
+   STAGE 7: หุบเขาเมฆปริศนา (Mystery Cloud + last vs next Grammar Gate)
+   ========================================================================= */
+function runStage7_MysteryCloud() {
+  const pool = shuffle(STAGES[6].vocabIds.map(id => VOCAB_BY_ID[id])).slice(0, 6);
+  let idx = 0, revealedClouds = [true, false, false, false];
+
+  function render() {
+    const cur = pool[idx];
+    setProgressBadge(`ปริศนา ${idx + 1} / ${pool.length}`);
+    if (!cur) { launchGrammarGate(7, 'ไขปริศนาหุบเขาเมฆและแยกอดีต–อนาคตสำเร็จ!'); return; }
+    const choices = shuffle([cur, ...shuffle(VOCAB.filter(v => v.id !== cur.id && v.group !== 'seasons')).slice(0, 3)]);
+    document.getElementById('stageBody').innerHTML = `
+      <div class="space-y-4 max-w-2xl mx-auto">
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-pink-300 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="text-xs font-black bg-pink-100 text-pink-800 px-3 py-1 rounded-full">☁️ แตะก้อนเมฆเพื่อเปิดคำใบ้ แล้วทายคำศัพท์!</span>
+            <span class="text-xs font-black text-amber-700 bg-amber-100 px-3 py-1 rounded-full">${revealedClouds.filter(Boolean).length <= 1 ? '+15 💎 ทายไว!' : '+5 💎'}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            ${[
+              { label: 'ก้อนเมฆ 1: ไอคอน', content: `<span class="text-4xl">${cur.icon}</span>` },
+              { label: 'ก้อนเมฆ 2: คำใบ้', content: `<span class="text-xs sm:text-sm font-bold text-slate-700">${cur.hint}</span>` },
+              { label: 'ก้อนเมฆ 3: ความหมาย', content: `<span class="text-base font-black text-pink-800">${cur.th}</span>` },
+              { label: 'ก้อนเมฆ 4: เสียง', content: `<button onclick="event.stopPropagation(); Sound.speak('${cur.en}')" class="px-3 py-1 bg-sky-100 rounded-xl font-black text-xs text-sky-900">🔊 ฟังเสียง</button>` },
+            ].map((t, ci) => `
+              <div onclick="openCloud7(${ci})" class="min-h-[82px] rounded-2xl p-3 flex flex-col items-center justify-center text-center cursor-pointer transition border-2 ${revealedClouds[ci] ? 'bg-pink-50/70 border-pink-300 anim-pop' : 'bg-gradient-to-br from-sky-200 to-indigo-200 border-white shadow'}">
+                ${revealedClouds[ci] ? t.content : `<div class="text-2xl">☁️</div><div class="text-xs font-black text-indigo-900">${t.label}</div>`}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          ${choices.map(c => `<button id="c7_${c.id}" onclick="guessCloud7('${c.id}', event)" class="btn-3d bg-white hover:bg-pink-50 border-[3px] border-pink-200 rounded-2xl p-3.5 text-center font-black text-sm sm:text-base text-slate-800">${c.en}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+  window.openCloud7 = (ci) => { if (!revealedClouds[ci]) { Sound.flip(); revealedClouds[ci] = true; render(); } };
+  window.guessCloud7 = (id, ev) => {
+    const cur = pool[idx]; if (!cur) return;
+    if (id === cur.id) { Sound.speak(cur.en); recordVocab(cur.id, true, ev); idx++; revealedClouds = [true, false, false, false]; addTimeout(render, 420); }
+    else { recordVocab(cur.id, false, ev); document.getElementById(`c7_${id}`)?.classList.add('anim-shake'); }
+  };
+  render();
+}
+
+/* =========================================================================
+   STAGE 8: รถไฟด่วนเรียงประโยค (Sentence Express + Grammar Check Gate)
+   ========================================================================= */
+function runStage8_SentenceTrain() {
+  const puzzles = [
+    { vocabId: 'ice_skating', domain: 'gram_present', promptTh: 'ฉันชอบฤดูหนาวเพราะฉันชอบเล่นสเก็ตน้ำแข็ง', icon: '⛸️❄️', parts: ['I like winter', 'because', 'I like', 'ice skating.'] },
+    { vocabId: 'built_sandcastle', domain: 'gram_tense', promptTh: 'สุดสัปดาห์ที่แล้วฉันก่อปราสาททราย', icon: '🏰🏖️', parts: ['I', 'built', 'a sandcastle', 'last weekend.'] },
+    { vocabId: 'went_backpacking', domain: 'gram_tense', promptTh: 'สุดสัปดาห์ที่แล้วเขาไปเดินป่าแบกเป้', icon: '🎒🏔️', parts: ['He', 'went', 'backpacking', 'last weekend.'] },
+    { vocabId: 'go_surfing', domain: 'gram_tense', promptTh: 'แอนดี้น่าจะไปเล่นเซิร์ฟโต้คลื่น', icon: '🏄🌊', parts: ['Andy', 'will probably', 'go', 'surfing.'] },
+    { vocabId: 'go_scuba', domain: 'gram_tense', promptTh: 'ฤดูร้อนหน้าเขาน่าจะไปดำน้ำลึก', icon: '🤿🐠', parts: ['He’ll probably', 'go scuba diving', 'next', 'summer.'] }
+  ];
+  let idx = 0, bank = [], placed = [];
+
+  function loadPuzzle() {
+    const p = puzzles[idx];
+    if (!p) { launchGrammarGate(8, 'ต่อขบวนรถไฟประโยคและผ่านไวยากรณ์เรียงคำสำเร็จ!'); return; }
+    bank = shuffle(p.parts.map((text, i) => ({ text, i }))); placed = []; render();
+  }
+
+  function render() {
+    const p = puzzles[idx];
+    setProgressBadge(`ขบวน ${idx + 1} / ${puzzles.length}`);
+    const full = p.parts.join(' ');
+    document.getElementById('stageBody').innerHTML = `
+      <div class="space-y-5 max-w-2xl mx-auto">
+        <div class="bg-white rounded-3xl p-4 sm:p-5 border-4 border-indigo-300 shadow-lg text-center space-y-2">
+          <div class="text-4xl">${p.icon}</div>
+          <div class="text-xs font-extrabold text-indigo-600">🚂 เรียงตู้รถไฟคำศัพท์และไวยากรณ์ให้ตรงกับความหมายนี้:</div>
+          <div class="text-lg font-black text-slate-800">“${p.promptTh}”</div>
+          <button onclick="Sound.speak('${full.replace(/'/g,"\\'")}')" class="btn-3d bg-sky-100 text-sky-900 text-xs font-extrabold px-3 py-1.5 rounded-xl">🔊 ฟังเสียงประโยคเต็ม</button>
+        </div>
+        <div id="trainTrack8" class="bg-indigo-950/90 rounded-3xl p-4 border-4 border-indigo-400 shadow-inner">
+          <div class="flex flex-wrap items-center gap-2 min-h-[60px]">
+            <div class="text-3xl shrink-0">🚂</div>
+            ${placed.length === 0 ? `<span class="text-indigo-200 text-xs font-bold">แตะตู้คำด้านล่างเพื่อนำมาต่อขบวนรถไฟ...</span>` : ''}
+            ${placed.map((bi, slot) => `<button onclick="removeCar8(${slot})" class="btn-3d bg-amber-300 text-amber-950 font-black text-sm sm:text-base px-3.5 py-2 rounded-xl border-2 border-white">${bank[bi].text}</button>`).join('')}
+          </div>
+          <div class="mt-3 h-1.5 bg-amber-300/40 rounded-full"></div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-2.5">
+          ${bank.map((item, bi) => {
+            const used = placed.includes(bi);
+            return `<button ${used ? 'disabled' : `onclick="addCar8(${bi}, event)"`} class="px-4 py-2.5 rounded-2xl font-black text-sm sm:text-base transition ${used ? 'bg-slate-200 text-slate-400 opacity-35' : 'btn-3d bg-white hover:bg-indigo-50 text-indigo-950 border-[3px] border-indigo-200'}">🚃 ${item.text}</button>`;
+          }).join('')}
+        </div>
+        <div class="flex justify-center"><button onclick="clearTrain8()" class="px-4 py-1.5 rounded-xl bg-white/80 text-slate-600 text-xs font-extrabold border border-slate-300">จัดขบวนใหม่ ↻</button></div>
+      </div>
+    `;
+  }
+
+  window.addCar8 = (bi, ev) => {
+    const p = puzzles[idx]; if (placed.includes(bi)) return;
+    Sound.click(); placed.push(bi);
+    if (placed.length === p.parts.length) {
+      const attempt = placed.map(k => bank[k].text).join(' '), target = p.parts.join(' ');
+      if (attempt === target) {
+        Sound.speak(target);
+        recordVocab(p.vocabId, true, ev);
+        recordGrammar('g8_sentence_order', 8, p.domain, STAGE_GRAMMAR[8].title, true, ev);
+        render(); addTimeout(() => { idx++; loadPuzzle(); }, 780);
+      } else {
+        recordGrammar('g8_sentence_order', 8, p.domain, STAGE_GRAMMAR[8].title, false, ev);
+        render(); document.getElementById('trainTrack8')?.classList.add('anim-shake');
+        addTimeout(() => { placed = []; render(); }, 700);
+      }
+    } else render();
+  };
+  window.removeCar8 = (s) => { Sound.click(); placed.splice(s, 1); render(); };
+  window.clearTrain8 = () => { Sound.click(); placed = []; render(); };
+  loadPuzzle();
+}
+
+/* =========================================================================
+   STAGE 9: ลานสายฟ้า ถูกหรือผิด? (Lightning T/F + Grammar Detective Gate)
+   ========================================================================= */
+function runStage9_LightningTF() {
+  const TOTAL = 8;
+  const shuffledAll = shuffle(VOCAB);
+  const questions = Array.from({ length: TOTAL }, (_, i) => {
+    const v = shuffledAll[i % shuffledAll.length];
+    const isTrue = Math.random() < 0.52;
+    const other = shuffle(VOCAB.filter(x => x.id !== v.id))[0];
+    return { vocab: v, shownTh: isTrue ? v.th : other.th, shownIcon: isTrue ? v.icon : other.icon, isTrue };
+  });
+  let idx = 0, timeLeft = 100, timerId = null;
+  function stopQTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+
+  function render() {
+    stopQTimer();
+    setProgressBadge(`สายฟ้า ${idx + 1} / ${TOTAL}`);
+    const q = questions[idx];
+    if (!q) { launchGrammarGate(9, 'ความไวสายฟ้าและผ่านด่านจับผิดไวยากรณ์สำเร็จ!'); return; }
+    timeLeft = 100;
+    document.getElementById('stageBody').innerHTML = `
+      <div class="space-y-4 max-w-lg mx-auto text-center">
+        <div class="bg-white/80 rounded-full p-1.5 border-2 border-orange-300 shadow-inner">
+          <div id="tfBar9" class="h-3.5 rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-100" style="width:100%"></div>
+        </div>
+        <div id="tfCard9" class="bg-white rounded-3xl p-6 border-4 border-orange-300 shadow-xl space-y-3 anim-pop">
+          <div class="text-xs font-black text-orange-600">⚡ คำศัพท์กับความหมายนี้ตรงกันหรือไม่?</div>
+          <div class="flex items-center justify-center gap-2">
+            <span class="text-2xl sm:text-3xl font-black text-indigo-950">${q.vocab.en}</span>
+            <button onclick="Sound.speak('${q.vocab.en}')" class="w-9 h-9 rounded-full bg-sky-100 text-sky-700 text-base">🔊</button>
+          </div>
+          <div class="text-slate-400 font-black text-sm">แปลว่า...</div>
+          <div class="inline-flex items-center gap-2.5 bg-amber-50 border-2 border-amber-300 px-5 py-3 rounded-2xl">
+            <span class="text-4xl">${q.shownIcon}</span><span class="text-xl font-black text-amber-950">${q.shownTh}</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3.5">
+          <button onclick="answerTF9(true, event)" class="btn-3d bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-black py-4 rounded-2xl text-xl border-2 border-white flex flex-col items-center"><span class="text-3xl">✅</span><span>ถูกต้อง!</span></button>
+          <button onclick="answerTF9(false, event)" class="btn-3d bg-gradient-to-b from-rose-400 to-rose-600 text-white font-black py-4 rounded-2xl text-xl border-2 border-white flex flex-col items-center"><span class="text-3xl">❌</span><span>ไม่ใช่!</span></button>
+        </div>
+      </div>
+    `;
+    Sound.speak(q.vocab.en);
+    timerId = addInterval(() => {
+      timeLeft -= 1.2;
+      const bar = document.getElementById('tfBar9'); if (bar) bar.style.width = `${Math.max(0, timeLeft)}%`;
+      if (timeLeft <= 0) { stopQTimer(); recordVocab(q.vocab.id, false); idx++; addTimeout(render, 380); }
+    }, 100);
+  }
+  window.answerTF9 = (choice, ev) => {
+    stopQTimer(); const q = questions[idx]; if (!q) return;
+    if (choice === q.isTrue) { recordVocab(q.vocab.id, true, ev); idx++; addTimeout(render, 340); }
+    else {
+      recordVocab(q.vocab.id, false, ev);
+      const card = document.getElementById('tfCard9');
+      if (card) { card.classList.add('anim-shake'); card.innerHTML += `<div class="mt-2 text-xs font-extrabold text-rose-700 bg-rose-50 rounded-xl p-2">เฉลย: <b>${q.vocab.en}</b> = ${q.vocab.icon} ${q.vocab.th}</div>`; }
+      idx++; addTimeout(render, 1200);
+    }
+  };
+  render();
+}
+
+/* =========================================================================
+   STAGE 10: ปราสาทมังกรเจ้าแห่ง 4 ฤดู (MIXED VOCAB + GRAMMAR BOSS BATTLE!)
+   ========================================================================= */
+function runStage10_BossDragon() {
+  let bossHp = 120; // 6 direct hits (3 Vocab + 3 Grammar)
+  let heroHearts = 4;
+  let turn = 0;
+  const spells = [
+    { name: 'Ice Blast', icon: '❄️⚡' },
+    { name: 'Petal Storm', icon: '🌸🌪️' },
+    { name: 'Solar Beam', icon: '☀️🔥' },
+    { name: 'Leaf Tornado', icon: '🍂🌀' },
+  ];
+
+  const vSeason = shuffle(VOCAB.filter(v => v.group === 'seasonal'))[0];
+  const vPast   = shuffle(VOCAB.filter(v => v.group === 'past'))[0];
+  const vVac    = shuffle(VOCAB.filter(v => v.group === 'vacation'))[0];
+
+  const bossDeck = [
+    {
+      kind: 'vocab', vocabId: vSeason.id,
+      badge: '❄️🌸 คำศัพท์ประจำฤดู',
+      prompt: `คำศัพท์ใดหมายถึง “${vSeason.th}” ${vSeason.icon} ?`,
+      answer: vSeason.en,
+      options: shuffle([vSeason.en, ...shuffle(VOCAB.filter(x => x.id !== vSeason.id && x.group === 'seasonal')).slice(0, 3).map(x => x.en)])
+    },
+    {
+      kind: 'grammar', gramKey: 'g1_why_because', domain: 'gram_present', gramTitle: 'ไวยากรณ์ Why / Because + V-ing',
+      badge: '📝 เวทไวยากรณ์ Present',
+      prompt: 'A: Why do you like spring?\nB: _____ I like planting flowers.',
+      answer: 'Because',
+      options: shuffle(['Because', 'What', 'Did', 'Will'])
+    },
+    {
+      kind: 'vocab', vocabId: vPast.id,
+      badge: '⏳ คำศัพท์อดีต (Past Tense)',
+      prompt: `รูปอดีตของ “${vPast.base}” (${vPast.th} ${vPast.icon}) คือข้อใด?`,
+      answer: vPast.en,
+      options: shuffle([vPast.en, ...shuffle(VOCAB.filter(x => x.id !== vPast.id && x.group === 'past')).slice(0, 3).map(x => x.en)])
+    },
+    {
+      kind: 'grammar', gramKey: 'g7_last_vs_next', domain: 'gram_tense', gramTitle: 'ไวยากรณ์ Past (did/V2) vs Future (will probably)',
+      badge: '📝 เวทไวยากรณ์ Past vs Future',
+      prompt: 'What _____ he do last summer? — He went to a water park.',
+      answer: 'did',
+      options: shuffle(['did', 'will', 'does', 'is'])
+    },
+    {
+      kind: 'vocab', vocabId: vVac.id,
+      badge: '✈️ คำศัพท์ผจญภัยวันหยุด',
+      prompt: `“${vVac.en}” แปลว่าอะไร?`,
+      speak: vVac.en,
+      answer: `${vVac.icon} ${vVac.th}`,
+      options: shuffle([`${vVac.icon} ${vVac.th}`, ...shuffle(VOCAB.filter(x => x.id !== vVac.id && x.group === 'vacation')).slice(0, 3).map(x => `${x.icon} ${x.th}`)])
+    },
+    {
+      kind: 'grammar', gramKey: 'g6_will_probably', domain: 'gram_tense', gramTitle: 'ไวยากรณ์ Future (will probably + V1)',
+      badge: '📝 เวทไวยากรณ์ Future',
+      prompt: 'Next winter, Jenny will probably _____ snowboarding.',
+      answer: 'go',
+      options: shuffle(['go', 'went', 'going', 'goes'])
+    }
+  ];
+
+  function render(spellBanner = '') {
+    setProgressBadge(`HP มังกร: ${bossHp}/120`);
+    const q = bossDeck[turn % bossDeck.length];
+    document.getElementById('stageBody').innerHTML = `
+      <div class="space-y-4 max-w-2xl mx-auto">
+        <div class="rounded-3xl p-4 sm:p-5 bg-gradient-to-r from-indigo-900 via-purple-900 to-fuchsia-900 text-white border-4 border-amber-300 shadow-xl">
+          <div class="grid grid-cols-2 gap-4 items-center">
+            <div class="text-center space-y-1.5">
+              <div class="text-5xl anim-float inline-block">🐱🛡️</div>
+              <div class="font-black text-sm">อัศวินคำศัพท์ & ไวยากรณ์</div>
+              <div id="heroHearts10" class="text-lg tracking-widest">${'❤️'.repeat(heroHearts)}${'🖤'.repeat(Math.max(0, 4 - heroHearts))}</div>
+            </div>
+            <div class="text-center space-y-1.5">
+              <div class="text-6xl inline-block ${spellBanner ? 'anim-boss-hit' : 'anim-float'}">🐉</div>
+              <div class="font-black text-sm text-amber-300">มังกรเจ้าแห่ง 4 ฤดู</div>
+              <div class="w-full max-w-[180px] mx-auto bg-slate-950/60 h-4 rounded-full p-0.5 border border-white/30">
+                <div class="h-full bg-gradient-to-r from-rose-500 to-amber-400 rounded-full transition-all duration-500" style="width:${Math.round((bossHp / 120) * 100)}%"></div>
+              </div>
+              <div class="text-xs font-extrabold text-rose-200">HP ${bossHp} / 120</div>
+            </div>
+          </div>
+          ${spellBanner ? `<div class="mt-3 text-center bg-white/15 border border-white/30 rounded-xl py-1.5 text-sm font-black text-amber-200 anim-pop">${spellBanner}</div>` : ''}
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border-4 border-purple-300 shadow-lg space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black ${q.kind === 'grammar' ? 'bg-purple-100 text-purple-800' : 'bg-sky-100 text-sky-800'} px-3 py-1 rounded-full">${q.badge}</span>
+            ${q.speak ? `<button onclick="Sound.speak('${q.speak.replace(/'/g,"\\'")}')" class="px-2.5 py-1 rounded-xl bg-sky-100 text-sky-800 text-xs font-black">🔊 ฟังเสียง</button>` : ''}
+          </div>
+          <div class="text-base sm:text-lg font-black text-slate-800 whitespace-pre-line">${q.prompt}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            ${q.options.map((opt, oi) => `
+              <button id="bOpt_${oi}" onclick="castSpell10(${oi}, event)" class="btn-3d bg-purple-50 hover:bg-amber-100 border-2 border-purple-200 hover:border-amber-400 rounded-2xl p-3 text-left font-black text-sm text-slate-800">
+                <span class="inline-block w-6 h-6 rounded-full bg-purple-600 text-white text-xs text-center leading-6 mr-2">${['A','B','C','D'][oi]}</span>
+                <span>${opt}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  window.castSpell10 = (oi, ev) => {
+    const q = bossDeck[turn % bossDeck.length];
+    const picked = q.options[oi];
+    if (picked === q.answer) {
+      const sp = spells[turn % spells.length];
+      bossHp = Math.max(0, bossHp - 20);
+      Sound.spell();
+      if (q.kind === 'vocab') recordVocab(q.vocabId, true, ev);
+      else recordGrammar(q.gramKey, 10, q.domain, q.gramTitle, true, ev);
+      turn++;
+      if (bossHp <= 0) {
+        render(`${sp.icon} ปิดฉากด้วยเวท ${sp.name}! ปราบมังกร 4 ฤดูสำเร็จ!!`);
+        addTimeout(() => finishStage(10, 'พิชิตศึกบอสใหญ่ครบทั้งคำศัพท์และไวยากรณ์ Unit 6!'), 900);
+      } else {
+        render(`${sp.icon} ร่ายเวท ${sp.name} สำเร็จ! มังกรเสียพลัง -20 HP!`);
+      }
+    } else {
+      heroHearts = Math.max(1, heroHearts - 1);
+      const hEl = document.getElementById('heroHearts10');
+      if (hEl) hEl.textContent = '❤️'.repeat(heroHearts) + '🖤'.repeat(Math.max(0, 4 - heroHearts));
+      if (q.kind === 'vocab') recordVocab(q.vocabId, false, ev);
+      else recordGrammar(q.gramKey, 10, q.domain, q.gramTitle, false, ev);
+      document.getElementById(`bOpt_${oi}`)?.classList.add('anim-shake');
+    }
+  };
+  render('🐉 มังกร 4 ฤดูปรากฏตัว! ตอบคำศัพท์และไวยากรณ์ให้ถูก 6 ครั้งเพื่อพิชิตปราสาท!');
+}
+
+/* =========================================================================
+   13. BOOTSTRAP
+   ========================================================================= */
+loadProgress();
+FX.init();
+updateHud();
+renderMap();
+</script>
+</body>
+</html>
