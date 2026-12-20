@@ -164,6 +164,15 @@
     </div>
   </header>
 
+  <!-- ONE-TAP AUDIO UNLOCK BANNER (Fixes browser autoplay block & iOS silent switch) -->
+  <div id="audioUnlockBanner" class="max-w-5xl mx-auto px-3 pt-3">
+    <button onclick="activateGameAudio()" class="btn-3d w-full rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-300 border-2 border-white text-slate-900 px-4 py-2.5 flex flex-wrap items-center justify-center gap-2 font-black text-xs sm:text-sm shadow-md">
+      <span class="text-xl animate-bounce">🔊</span>
+      <span>แตะตรงนี้เพื่อเปิดเสียงเอฟเฟกต์ + เพลงผจญภัย + เสียงอ่านภาษาอังกฤษ!</span>
+      <span class="bg-slate-900 text-amber-300 px-2.5 py-0.5 rounded-full text-xs">เปิดเสียงทันที ✨</span>
+    </button>
+  </div>
+
   <!-- MAIN APP CONTAINER -->
   <main id="appRoot" class="max-w-5xl mx-auto px-3 py-4 pb-12"></main>
 
@@ -572,81 +581,219 @@ const STAGES = [
    5. SOUND ENGINE (Web Audio API Synth + Web Speech API Pronunciation)
    ========================================================================= */
 const Sound = {
-  ctx: null, sfxOn: true, bgmOn: false, bgmTimer: null, bgmStep: 0,
+  ctx: null,
+  master: null,
+  unlocked: false,
+  sfxOn: true,
+  bgmOn: true,
+  bgmTimer: null,
+  bgmStep: 0,
+  voices: [],
+  _utt: null,
+  _silentAudio: null,
+
+  initVoices() {
+    if (!('speechSynthesis' in window)) return;
+    const load = () => { this.voices = window.speechSynthesis.getVoices() || []; };
+    load();
+    if (window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = load;
+    }
+  },
+
   ensure() {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch (e) {}
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) this.ctx = new AC();
+      if (AC) {
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.9;
+        this.master.connect(this.ctx.destination);
+      }
     }
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    if (this.ctx && this.ctx.state === 'suspended') {
+      return this.ctx.resume().catch(() => {});
+    }
+    return Promise.resolve();
   },
-  tone(freq, duration = 0.14, type = 'sine', vol = 0.16, delay = 0) {
-    if (!this.sfxOn) return;
+
+  unlock(startMusic = true) {
     this.ensure();
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime + delay;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-    osc.connect(gain); gain.connect(this.ctx.destination);
-    osc.start(now); osc.stop(now + duration + 0.02);
+    if (!this.unlocked) {
+      this.unlocked = true;
+      // 1) Play 1-sample silent Web Audio buffer (strict iOS Safari unlock)
+      try {
+        if (this.ctx) {
+          const buf = this.ctx.createBuffer(1, 1, 22050);
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(this.ctx.destination);
+          src.start(0);
+        }
+      } catch (e) {}
+      // 2) Play tiny silent HTML5 Audio WAV (bypasses iOS physical silent switch!)
+      try {
+        if (!this._silentAudio) {
+          const a = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA');
+          a.setAttribute('playsinline', '');
+          a.volume = 0.01;
+          this._silentAudio = a;
+        }
+        this._silentAudio.play().catch(() => {});
+      } catch (e) {}
+
+      // Hide unlock banner once unlocked
+      const banner = document.getElementById('audioUnlockBanner');
+      if (banner) banner.classList.add('hidden');
+      syncAudioButtons();
+    }
+    if (startMusic && this.bgmOn && !this.bgmTimer) {
+      this.startBgm();
+    }
   },
-  click() { this.tone(560, 0.06, 'triangle', 0.12); },
-  flip() { this.tone(420, 0.07, 'sine', 0.1); this.tone(640, 0.08, 'sine', 0.09, 0.04); },
+
+  tone(freq, duration = 0.16, type = 'triangle', vol = 0.34, delay = 0) {
+    if (!this.sfxOn) return;
+    const p = this.ensure();
+    const run = () => {
+      if (!this.ctx || !this.master) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
+      osc.connect(gain);
+      gain.connect(this.master);
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+    };
+    if (this.ctx && this.ctx.state === 'suspended' && p && p.then) {
+      p.then(run);
+    } else {
+      run();
+    }
+  },
+
+  click() { this.tone(620, 0.075, 'triangle', 0.28); },
+  flip() {
+    this.tone(440, 0.08, 'triangle', 0.25, 0);
+    this.tone(680, 0.09, 'sine', 0.25, 0.045);
+  },
   pop() {
     if (!this.sfxOn) return;
-    this.ensure(); if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
-    osc.type = 'sine'; osc.frequency.setValueAtTime(320, now); osc.frequency.exponentialRampToValueAtTime(980, now + 0.09);
-    gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-    osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.11);
+    const p = this.ensure();
+    const run = () => {
+      if (!this.ctx || !this.master) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(1080, now + 0.095);
+      gain.gain.setValueAtTime(0.38, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(this.master);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    };
+    if (this.ctx && this.ctx.state === 'suspended' && p && p.then) p.then(run);
+    else run();
   },
   correct(combo = 1) {
     const base = 523.25 * Math.pow(1.06, Math.min(combo - 1, 6));
-    this.tone(base, 0.12, 'triangle', 0.18, 0);
-    this.tone(base * 1.25, 0.14, 'triangle', 0.18, 0.07);
-    this.tone(base * 1.5, 0.22, 'sine', 0.2, 0.14);
+    this.tone(base, 0.14, 'triangle', 0.34, 0);
+    this.tone(base * 1.25, 0.16, 'triangle', 0.34, 0.07);
+    this.tone(base * 1.5, 0.25, 'sine', 0.36, 0.14);
   },
-  wrong() { this.tone(240, 0.16, 'sawtooth', 0.1, 0); this.tone(185, 0.24, 'sawtooth', 0.1, 0.12); },
-  spell() { [440, 554, 659, 880, 1108].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.14, i * 0.045)); },
+  wrong() {
+    this.tone(250, 0.17, 'sawtooth', 0.2, 0);
+    this.tone(185, 0.25, 'sawtooth', 0.2, 0.12);
+  },
+  spell() {
+    [440, 554, 659, 880, 1108].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.3, i * 0.048));
+  },
   victory() {
     const notes = [523, 659, 784, 1046, 784, 1046];
     const times = [0, 0.11, 0.22, 0.34, 0.50, 0.62];
-    notes.forEach((f, i) => this.tone(f, i === 5 ? 0.45 : 0.14, 'triangle', 0.18, times[i]));
+    notes.forEach((f, i) => this.tone(f, i === 5 ? 0.5 : 0.16, 'triangle', 0.36, times[i]));
   },
+
   startBgm() {
     if (this.bgmTimer) return;
     this.ensure();
-    const melody = [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 0];
+    const melody = [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+                    523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 0];
+    const bass   = [261.63, 0, 261.63, 0, 329.63, 0, 293.66, 0,
+                    261.63, 0, 293.66, 0, 329.63, 0, 261.63, 0];
     this.bgmTimer = setInterval(() => {
-      if (!this.bgmOn || !this.ctx) return;
-      const f = melody[this.bgmStep % melody.length]; this.bgmStep++;
+      if (!this.bgmOn || !this.ctx || !this.master || this.ctx.state !== 'running') return;
+      const idx = this.bgmStep % melody.length;
+      const f = melody[idx];
+      const b = bass[idx];
+      this.bgmStep++;
+      const now = this.ctx.currentTime;
       if (f > 0) {
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator(); const gain = this.ctx.createGain();
-        osc.type = 'sine'; osc.frequency.setValueAtTime(f, now);
-        gain.gain.setValueAtTime(0.001, now); gain.gain.exponentialRampToValueAtTime(0.04, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.32);
-        osc.connect(gain); gain.connect(this.ctx.destination); osc.start(now); osc.stop(now + 0.34);
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.11, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.30);
+        osc.connect(gain);
+        gain.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.32);
+      }
+      if (b > 0) {
+        const oscB = this.ctx.createOscillator();
+        const gainB = this.ctx.createGain();
+        oscB.type = 'sine';
+        oscB.frequency.setValueAtTime(b, now);
+        gainB.gain.setValueAtTime(0.001, now);
+        gainB.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
+        gainB.gain.exponentialRampToValueAtTime(0.0005, now + 0.34);
+        oscB.connect(gainB);
+        gainB.connect(this.master);
+        oscB.start(now);
+        oscB.stop(now + 0.36);
       }
     }, 360);
   },
   stopBgm() { if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; } },
+
   speak(text, slow = false) {
+    if (!this.sfxOn) return;
     try {
       if (!('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US'; u.rate = slow ? 0.72 : 0.96; u.pitch = 1.05;
-      const voices = window.speechSynthesis.getVoices();
-      const enVoice = voices.find(v => /en[-_]US/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
-      if (enVoice) u.voice = enVoice;
-      window.speechSynthesis.speak(u);
+      const synth = window.speechSynthesis;
+      const doSpeak = () => {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = slow ? 0.72 : 0.94;
+        u.pitch = 1.04;
+        u.volume = 1.0;
+        const list = this.voices.length ? this.voices : (synth.getVoices() || []);
+        const enVoice = list.find(v => /en[-_]US/i.test(v.lang) && !/compact/i.test(v.name))
+                     || list.find(v => /en[-_]US/i.test(v.lang))
+                     || list.find(v => /^en/i.test(v.lang));
+        if (enVoice) u.voice = enVoice;
+        this._utt = u; // Keep ref so Chrome GC does not drop speech!
+        synth.speak(u);
+      };
+      if (synth.speaking || synth.pending) {
+        synth.cancel();
+        setTimeout(doSpeak, 45);
+      } else {
+        doSpeak();
+      }
     } catch (e) {}
   }
 };
@@ -862,18 +1009,39 @@ function recordGrammar(gramKey, stageNum, domain, title, isRight, ev) {
   saveProgress();
 }
 
+function syncAudioButtons() {
+  const sfxBtn = document.getElementById('btnSfx');
+  const bgmBtn = document.getElementById('btnBgm');
+  if (sfxBtn) sfxBtn.textContent = Sound.sfxOn ? '🔊' : '🔇';
+  if (bgmBtn) {
+    bgmBtn.textContent = (Sound.bgmOn && Sound.unlocked) ? '🎶' : '🎵';
+    bgmBtn.classList.toggle('bg-emerald-400', Sound.bgmOn && Sound.unlocked);
+    bgmBtn.classList.toggle('text-emerald-950', Sound.bgmOn && Sound.unlocked);
+  }
+}
+
+function activateGameAudio() {
+  Sound.sfxOn = true;
+  Sound.bgmOn = true;
+  Sound.unlock(true);
+  Sound.victory();
+  Sound.speak('Welcome to Season Quest! Fun in the Seasons!');
+  syncAudioButtons();
+  FX.burst(window.innerWidth / 2, 110, 26);
+  FX.floatText('🔊 เปิดเสียงแล้ว!', window.innerWidth / 2 - 65, 95, '#16a34a');
+}
+
 function toggleSfx() {
+  Sound.unlock(false);
   Sound.sfxOn = !Sound.sfxOn;
-  document.getElementById('btnSfx').textContent = Sound.sfxOn ? '🔊' : '🔇';
+  syncAudioButtons();
   if (Sound.sfxOn) Sound.click();
 }
 
 function toggleBgm() {
+  Sound.unlock(false);
   Sound.bgmOn = !Sound.bgmOn;
-  const btn = document.getElementById('btnBgm');
-  btn.textContent = Sound.bgmOn ? '🎶' : '🎵';
-  btn.classList.toggle('bg-emerald-400', Sound.bgmOn);
-  btn.classList.toggle('text-emerald-950', Sound.bgmOn);
+  syncAudioButtons();
   if (Sound.bgmOn) Sound.startBgm(); else Sound.stopBgm();
 }
 
@@ -2585,8 +2753,22 @@ function runStage10_BossDragon() {
    ========================================================================= */
 loadProgress();
 FX.init();
+Sound.initVoices();
+syncAudioButtons();
 updateHud();
 renderMap();
+
+// Auto-unlock audio & start adventure BGM on the very first user tap/click anywhere
+const firstGestureUnlock = (e) => {
+  if (e && e.target && e.target.closest && e.target.closest('#btnBgm, #btnSfx')) return;
+  Sound.unlock(true);
+  window.removeEventListener('pointerdown', firstGestureUnlock);
+  window.removeEventListener('touchstart', firstGestureUnlock);
+  window.removeEventListener('click', firstGestureUnlock);
+};
+window.addEventListener('pointerdown', firstGestureUnlock, { passive: true });
+window.addEventListener('touchstart', firstGestureUnlock, { passive: true });
+window.addEventListener('click', firstGestureUnlock, { passive: true });
 </script>
 </body>
 </html>
